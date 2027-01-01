@@ -383,6 +383,7 @@ public class VenusUI extends JFrame {
          + "Copyright " + Globals.copyrightYears + "\n" + Globals.copyrightHolders + "\n\n"
          + "Printing is adapted from HardcopyWriter in David Flanagan\u2019s\n"
          + "Java Examples in a Nutshell, 3rd Edition, O\u2019Reilly.\n"
+         + "The icon uses the Viking mosaic of Mars by NASA and the USGS.\n"
          + "Tool images are from the Tango Desktop Project, glyFX,\nKDE-Look crystalline-blue and Nuvola.",
          "About MARS", JOptionPane.INFORMATION_MESSAGE, new ImageIcon(MarsIcon.image(72)));
    }

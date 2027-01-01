@@ -17,7 +17,7 @@ echo "Built out/Mars.jar"
 
 if [ "${1:-}" = app ]; then
    rm -rf out/MARS.app out/MARS.iconset
-   java -Djava.awt.headless=true -cp out/classes mars.venus.ui.MarsIcon out/MARS.iconset
+   java -Djava.awt.headless=true -cp out/classes:. mars.venus.ui.MarsIcon out/MARS.iconset
    iconutil --convert icns --output out/MARS.icns out/MARS.iconset
    cp out/Mars.jar out/jar/
    jpackage --type app-image --name MARS --dest out --input out/jar --main-jar Mars.jar \
