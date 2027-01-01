@@ -76,10 +76,6 @@ public class EditPane extends JPanel {
       editor.load(source);
    }
 
-   public int getSourceLineCount() {
-      return (int) getSource().lines().count();
-   }
-
    public String getSource() {
       return editor.getText();
    }

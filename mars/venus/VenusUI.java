@@ -82,7 +82,6 @@ public class VenusUI extends JFrame {
       () -> editor().saveAll());
    private final Action dump = new FileDumpMemoryAction("Dump Memory\u2026", null,
       "Save machine code or data in a choice of formats", null, key(KeyEvent.VK_D), this);
-   private final Action print = new FilePrintAction("Print\u2026", null, "Print this file", null, key(KeyEvent.VK_P), this);
 
    private final Action undo = action("Undo", "Undo the last edit", key(KeyEvent.VK_Z), () -> history(true));
    private final Action redo = action("Redo", "Redo the last edit undone", key(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK),
@@ -223,7 +222,7 @@ public class VenusUI extends JFrame {
       JMenuBar bar = new JMenuBar();
       boolean canDump = !new DumpFormatLoader().loadDumpFormats().isEmpty();
       bar.add(menu("File", newFile, open, null, close, closeAll, save, saveAs, saveAll, null,
-         canDump ? dump : null, null, print));
+         canDump ? dump : null));
       bar.add(menu("Edit", undo, redo, null, cut, copy, paste, selectAll, null, find, findNext));
       bar.add(menu("Run", assemble, go, step, backstep, pause, stop, resetAction, null, clearBreakpoints, toggleBreakpoints));
       bar.add(menu("View",
@@ -381,8 +380,6 @@ public class VenusUI extends JFrame {
    private void about() {
       JOptionPane.showMessageDialog(this, "MARS " + Globals.version + "\nMIPS Assembler and Runtime Simulator\n\n"
          + "Copyright " + Globals.copyrightYears + "\n" + Globals.copyrightHolders + "\n\n"
-         + "Printing is adapted from HardcopyWriter in David Flanagan\u2019s\n"
-         + "Java Examples in a Nutshell, 3rd Edition, O\u2019Reilly.\n"
          + "The icon uses the Viking mosaic of Mars by NASA and the USGS.\n"
          + "Tool images are from the Tango Desktop Project, glyFX,\nKDE-Look crystalline-blue and Nuvola.",
          "About MARS", JOptionPane.INFORMATION_MESSAGE, new ImageIcon(MarsIcon.image(72)));
@@ -433,7 +430,7 @@ public class VenusUI extends JFrame {
       boolean file = state != FileStatus.NO_FILE && !running;
       boolean assembled = state == FileStatus.RUNNABLE || state == FileStatus.TERMINATED;
       enable(!running, newFile, open, delayedBranching, memoryConfiguration);
-      enable(file, close, closeAll, save, saveAs, saveAll, print, find, findNext);
+      enable(file, close, closeAll, save, saveAs, saveAll, find, findNext);
       enable(assembled, dump);
       enable(running, pause, stop);
       switch (state) {
