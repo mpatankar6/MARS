@@ -43,10 +43,15 @@ import javax.swing.plaf.basic.BasicSliderUI;
 import javax.swing.plaf.basic.BasicSplitPaneDivider;
 import javax.swing.plaf.basic.BasicSplitPaneUI;
 import javax.swing.plaf.basic.BasicTabbedPaneUI;
+import javax.swing.plaf.basic.BasicTextAreaUI;
 import javax.swing.plaf.basic.BasicTextFieldUI;
 import javax.swing.plaf.basic.BasicToggleButtonUI;
 import javax.swing.plaf.metal.DefaultMetalTheme;
 import javax.swing.plaf.metal.MetalLookAndFeel;
+import javax.swing.text.Caret;
+import javax.swing.text.DefaultCaret;
+import javax.swing.text.DefaultHighlighter;
+import javax.swing.text.Highlighter;
 
 /**
  * A flat look for everything, the MARS tools and settings dialogs included. Metal supplies the
@@ -85,6 +90,7 @@ public final class MarsLookAndFeel extends MetalLookAndFeel {
       table.put("SliderUI", prefix + "FlatSlider");
       table.put("SplitPaneUI", prefix + "FlatSplit");
       table.put("TextFieldUI", prefix + "FlatField");
+      table.put("TextAreaUI", prefix + "FlatArea");
       if (Theme.MAC && Boolean.getBoolean("apple.laf.useScreenMenuBar")) {
          useScreenMenuBar(table);
       }
@@ -554,8 +560,35 @@ public final class MarsLookAndFeel extends MetalLookAndFeel {
       }
    }
 
-   /** Repaints its border on focus changes, which Swing's own text fields do not. */
+   /** Keeps its caret and selection through a change of theme: Swing only replaces ones marked as its own. */
+   public static class FlatArea extends BasicTextAreaUI {
+      public static ComponentUI createUI(JComponent c) {
+         return new FlatArea();
+      }
+
+      @Override
+      protected Caret createCaret() {
+         return new DefaultCaret();
+      }
+
+      @Override
+      protected Highlighter createHighlighter() {
+         return new DefaultHighlighter();
+      }
+   }
+
+   /** Keeps its caret as FlatArea does, and repaints its border on focus changes, which Swing's own fields do not. */
    public static final class FlatField extends BasicTextFieldUI implements FocusListener {
+      @Override
+      protected Caret createCaret() {
+         return new DefaultCaret();
+      }
+
+      @Override
+      protected Highlighter createHighlighter() {
+         return new DefaultHighlighter();
+      }
+
       public static ComponentUI createUI(JComponent c) {
          return new FlatField();
       }

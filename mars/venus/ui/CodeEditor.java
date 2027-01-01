@@ -16,7 +16,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.plaf.basic.BasicTextAreaUI;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultEditorKit;
 import javax.swing.text.Document;
@@ -41,6 +40,7 @@ public final class CodeEditor extends JTextArea {
    private final transient EditHistory history;
    private final LineNumbers lineNumbers = new LineNumbers();
    private final JScrollPane scroller;
+   private final transient Completion completion;
 
    public CodeEditor(Runnable historyChanged) {
       history = new EditHistory(historyChanged);
@@ -65,7 +65,7 @@ public final class CodeEditor extends JTextArea {
          @Override public void removeUpdate(DocumentEvent e) { insertUpdate(e); }
          @Override public void changedUpdate(DocumentEvent e) { }
       });
-      new Completion(this);
+      completion = new Completion(this);
       CocoaKeys.install(this);
       scroller = new JScrollPane(this);
       scroller.setBorder(BorderFactory.createEmptyBorder());
@@ -169,6 +169,9 @@ public final class CodeEditor extends JTextArea {
    public void updateUI() {
       setUI(new CodeUI());
       setOpaque(false);
+      if (completion != null) {
+         completion.updateUI();
+      }
    }
 
    @Override
@@ -190,7 +193,7 @@ public final class CodeEditor extends JTextArea {
       super.paintComponent(g);
    }
 
-   private static final class CodeUI extends BasicTextAreaUI {
+   private static final class CodeUI extends MarsLookAndFeel.FlatArea {
       @Override
       public View create(Element element) {
          return new CodeView(element);

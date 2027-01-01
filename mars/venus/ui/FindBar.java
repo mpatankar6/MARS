@@ -20,6 +20,7 @@ public final class FindBar extends JPanel {
    private final JTextField replacement = field("Replace with");
    private final JCheckBox matchCase = new JCheckBox("Match case", true);
    private final JLabel result = new JLabel();
+   private boolean failed;
 
    public FindBar(CodeEditor editor) {
       super(new FlowLayout(FlowLayout.LEADING, 8, 8));
@@ -35,6 +36,18 @@ public final class FindBar extends JPanel {
       add(matchCase);
       add(result);
       setVisible(false);
+   }
+
+   @Override
+   public void updateUI() {
+      super.updateUI();
+      if (result != null) {
+         colorResult();
+      }
+   }
+
+   private void colorResult() {
+      result.setForeground(failed ? Theme.get().error() : Theme.get().muted());
    }
 
    private JTextField field(String name) {
@@ -96,12 +109,14 @@ public final class FindBar extends JPanel {
 
    private void replaceAll() {
       int count = editor.replaceAll(wanted.getText(), replacement.getText(), matchCase.isSelected());
-      result.setForeground(count == 0 ? Theme.get().error() : Theme.get().muted());
+      failed = count == 0;
+      colorResult();
       result.setText(count == 0 ? "Not found" : "Replaced " + count);
    }
 
    private void say(int outcome) {
-      result.setForeground(outcome == CodeEditor.NOT_FOUND ? Theme.get().error() : Theme.get().muted());
+      failed = outcome == CodeEditor.NOT_FOUND;
+      colorResult();
       result.setText(switch (outcome) {
          case CodeEditor.NOT_FOUND -> "Not found";
          case CodeEditor.WRAPPED -> "Back to the top";

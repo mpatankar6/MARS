@@ -1,6 +1,7 @@
 package mars.venus;
 
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.FlowLayout;
 import java.util.function.IntSupplier;
 import javax.swing.JButton;
@@ -32,6 +33,8 @@ import mars.venus.ui.Tables.Mark;
 /** Memory contents, 512 bytes at a time, with a choice of region. */
 @SuppressWarnings("this-escape")
 public class DataSegmentWindow extends JPanel implements Observer {
+   private static final String EMPTY = "empty";
+   private static final String PROGRAM = "program";
    private static final long serialVersionUID = 1L;
 
    static final int VALUES_PER_ROW = 8;
@@ -78,7 +81,9 @@ public class DataSegmentWindow extends JPanel implements Observer {
    private final Tables.Table table = new Tables.Table(model, "Address of the first word in the row");
    private final JScrollPane scroller = Tables.scroll(table);
    private final JComponent placeholder = Tables.empty("Assemble a program to see its memory here");
-   private final JPanel body = new JPanel(new BorderLayout());
+   // Both stay in the window, one of them hidden, so that a change of theme reaches both.
+   private final CardLayout cards = new CardLayout();
+   private final JPanel pages = new JPanel(cards);
    private final JComboBox<Region> regions = new JComboBox<>(Region.values());
    private final JCheckBox ascii = new JCheckBox("ASCII");
    private final JButton previous = pager(Glyph.LEFT, "Lower addresses", -PAGE / 2);
@@ -116,8 +121,9 @@ public class DataSegmentWindow extends JPanel implements Observer {
       for (int i = 0; i <= VALUES_PER_ROW; i++) {
          table.getColumnModel().getColumn(i).setPreferredWidth(92);
       }
-      body.add(placeholder, BorderLayout.CENTER);
-      add(Tables.section("Data segment", body, controls), BorderLayout.CENTER);
+      pages.add(placeholder, EMPTY);
+      pages.add(scroller, PROGRAM);
+      add(Tables.section("Data segment", pages, controls), BorderLayout.CENTER);
       setControlsEnabled(false);
    }
 
@@ -253,10 +259,7 @@ public class DataSegmentWindow extends JPanel implements Observer {
 
    private void showProgram(boolean program) {
       showing = program;
-      body.removeAll();
-      body.add(program ? scroller : placeholder, BorderLayout.CENTER);
-      body.revalidate();
-      body.repaint();
+      cards.show(pages, program ? PROGRAM : EMPTY);
    }
 
    public void clearWindow() {

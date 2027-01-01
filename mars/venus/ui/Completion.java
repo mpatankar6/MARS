@@ -37,15 +37,15 @@ final class Completion {
    private record Entry(String name, String example, String description) {
    }
 
-   /** An operator: first word on the line, or first after a label. */
    private static final int PREFIX_LENGTH = 2;
+   private static final Pattern NO_OPERATOR = Pattern.compile("^\\s*(?:[\\w.$]+\\s*:\\s*)?$");
+   /** An operator: first word on the line, or first after a label. */
    private static final Pattern OPERATOR = Pattern.compile("^\\s*(?:[\\w.$]+\\s*:\\s*)?(\\.?[A-Za-z][\\w.]*|\\.)$");
 
    private final CodeEditor editor;
    private final JPopupMenu popup = new JPopupMenu();
    private final JList<Entry> list = new JList<>();
    private String prefix = "";
-   private boolean navigated;
 
    Completion(CodeEditor editor) {
       this.editor = editor;
@@ -61,11 +61,15 @@ final class Completion {
       scroller.setBorder(BorderFactory.createEmptyBorder());
       popup.setFocusable(false);
       popup.add(scroller);
-      // Added before the key bindings, so it sees the arrow and return keys first.
+      // Added before the key bindings, so it sees its keys first.
       editor.addKeyListener(new KeyAdapter() {
          @Override
          public void keyPressed(KeyEvent e) {
-            if (popup.isVisible() && handle(e)) {
+            boolean summoned = e.getKeyCode() == KeyEvent.VK_SPACE && e.isControlDown();
+            if (summoned) {
+               suggest(true);
+            }
+            if (summoned || popup.isVisible() && handle(e)) {
                e.consume();
             }
          }
@@ -80,7 +84,7 @@ final class Completion {
          @Override
          public void insertUpdate(DocumentEvent e) {
             if (editor.isFocusOwner() && e.getLength() == 1) {
-               SwingUtilities.invokeLater(Completion.this::suggest);
+               SwingUtilities.invokeLater(() -> suggest(false));
             }
             else {
                popup.setVisible(false);
@@ -90,7 +94,7 @@ final class Completion {
          @Override
          public void removeUpdate(DocumentEvent e) {
             if (popup.isVisible()) {
-               SwingUtilities.invokeLater(Completion.this::suggest);
+               SwingUtilities.invokeLater(() -> suggest(false));
             }
          }
 
@@ -101,19 +105,21 @@ final class Completion {
    }
 
    private boolean handle(KeyEvent e) {
+      if (e.isControlDown()) {
+         switch (e.getKeyCode()) {
+            case KeyEvent.VK_N -> step(1);
+            case KeyEvent.VK_P -> step(-1);
+            default -> {
+               return false;
+            }
+         }
+         return true;
+      }
       switch (e.getKeyCode()) {
          case KeyEvent.VK_DOWN -> step(1);
          case KeyEvent.VK_UP -> step(-1);
          case KeyEvent.VK_ESCAPE -> popup.setVisible(false);
-         case KeyEvent.VK_TAB -> accept();
-         case KeyEvent.VK_ENTER -> {
-            // Return only completes after an arrow key, so a finished "syscall" can end its line.
-            if (!navigated) {
-               popup.setVisible(false);
-               return false;
-            }
-            accept();
-         }
+         case KeyEvent.VK_TAB, KeyEvent.VK_ENTER -> accept();
          case KeyEvent.VK_LEFT, KeyEvent.VK_RIGHT -> {
             popup.setVisible(false);
             return false;
@@ -126,7 +132,6 @@ final class Completion {
    }
 
    private void step(int by) {
-      navigated = true;
       int size = list.getModel().getSize();
       int index = Math.floorMod(list.getSelectedIndex() + by, size);
       list.setSelectedIndex(index);
@@ -145,27 +150,37 @@ final class Completion {
       }
    }
 
+   /** The popup belongs to no window until it opens, so the editor passes on changes of theme. */
+   void updateUI() {
+      SwingUtilities.updateComponentTreeUI(popup);
+   }
+
    static String operatorPrefix(String beforeCaret) {
       Matcher m = OPERATOR.matcher(beforeCaret);
       return m.find() ? m.group(1) : null;
    }
 
-   private void suggest() {
+   /** @param summoned whether the user asked, rather than just typing */
+   private void suggest(boolean summoned) {
       popup.setVisible(false);
       try {
          int caret = editor.getCaretPosition();
          Element lines = editor.getDocument().getDefaultRootElement();
          int start = lines.getElement(lines.getElementIndex(caret)).getStartOffset();
          String found = operatorPrefix(editor.getDocument().getText(start, caret - start));
-         if (found == null || found.length() < PREFIX_LENGTH) {
+         if (found == null && summoned && NO_OPERATOR.matcher(editor.getDocument().getText(start, caret - start)).matches()) {
+            found = "";
+         }
+         if (found == null || found.length() < PREFIX_LENGTH && !summoned) {
             return;
          }
          List<Entry> entries = matches(found);
-         if (entries.isEmpty()) {
+         // With nothing left to complete, Return should go straight to the next line.
+         boolean complete = entries.size() == 1 && entries.getFirst().name().equals(found);
+         if (entries.isEmpty() || complete) {
             return;
          }
          prefix = found;
-         navigated = false;
          list.setListData(entries.toArray(Entry[]::new));
          list.setSelectedIndex(0);
          list.setVisibleRowCount(Math.min(8, entries.size()));

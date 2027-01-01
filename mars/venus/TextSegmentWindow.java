@@ -1,6 +1,7 @@
 package mars.venus;
 
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -54,6 +55,8 @@ import mars.venus.ui.Theme;
 /** The assembled program: breakpoints, addresses, machine code, and the source each came from. */
 @SuppressWarnings("this-escape")
 public class TextSegmentWindow extends JPanel implements Observer {
+   private static final String EMPTY = "empty";
+   private static final String PROGRAM = "program";
    private static final long serialVersionUID = 1L;
 
    static final int BREAK_COLUMN = 0;
@@ -89,7 +92,9 @@ public class TextSegmentWindow extends JPanel implements Observer {
    private final CodeTable table = new CodeTable();
    private final JScrollPane scroller = Tables.scroll(table);
    private final JComponent placeholder = Tables.empty("Assemble a program to see its machine code here");
-   private final JPanel body = new JPanel(new BorderLayout());
+   // Both stay in the window, one of them hidden, so that a change of theme reaches both.
+   private final CardLayout cards = new CardLayout();
+   private final JPanel pages = new JPanel(cards);
    private final JPanel argumentsPanel = new JPanel(new BorderLayout(8, 0));
    private final JTextField arguments = new JTextField();
    private boolean showing;
@@ -108,7 +113,12 @@ public class TextSegmentWindow extends JPanel implements Observer {
       argumentsPanel.add(arguments, BorderLayout.CENTER);
       arguments.setToolTipText("Given to the program through $a0 (argc) and $a1 (argv)");
       CocoaKeys.install(arguments);
-      body.add(placeholder, BorderLayout.CENTER);
+      argumentsPanel.setVisible(false);
+      pages.add(placeholder, EMPTY);
+      pages.add(scroller, PROGRAM);
+      JPanel body = new JPanel(new BorderLayout());
+      body.add(argumentsPanel, BorderLayout.NORTH);
+      body.add(pages, BorderLayout.CENTER);
       add(Tables.section("Text segment", body, null), BorderLayout.CENTER);
    }
 
@@ -154,10 +164,7 @@ public class TextSegmentWindow extends JPanel implements Observer {
 
    private void showProgram(boolean program) {
       showing = program;
-      body.removeAll();
-      body.add(program ? scroller : placeholder, BorderLayout.CENTER);
-      body.revalidate();
-      body.repaint();
+      cards.show(pages, program ? PROGRAM : EMPTY);
    }
 
    /** Whether an assembled program is on display. */
@@ -171,17 +178,16 @@ public class TextSegmentWindow extends JPanel implements Observer {
 
    public void addProgramArgumentsPanel() {
       if (showing) {
-         body.add(argumentsPanel, BorderLayout.NORTH);
-         body.revalidate();
+         argumentsPanel.setVisible(true);
       }
    }
 
    public void removeProgramArgumentsPanel() {
-      body.remove(argumentsPanel);
-      body.revalidate();
+      argumentsPanel.setVisible(false);
    }
 
    public void clearWindow() {
+      argumentsPanel.setVisible(false);
       showProgram(false);
    }
 
