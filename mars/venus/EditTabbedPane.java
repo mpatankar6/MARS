@@ -66,6 +66,15 @@ public class EditTabbedPane extends JTabbedPane {
       setSelectedComponent(pane);
    }
 
+   /** Shows the file so many tabs along, going round at the ends. */
+   void showNeighbor(int step) {
+      mainPane.setSelectedComponent(this);
+      if (getTabCount() > 0) {
+         setSelectedIndex(Math.floorMod(getSelectedIndex() + step, getTabCount()));
+         getCurrentEditTab().getEditor().requestFocusInWindow();
+      }
+   }
+
    private List<EditPane> panes() {
       List<EditPane> panes = new ArrayList<>();
       for (int i = 0; i < getTabCount(); i++) {

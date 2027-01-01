@@ -37,6 +37,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import javax.swing.text.JTextComponent;
 import mars.Globals;
@@ -100,6 +101,21 @@ public class VenusUI extends JFrame {
       mainPane().getEditPane().getFindBar().findAgain();
    });
 
+   private final Action showEdit = action("Edit", "Write the program", view(KeyEvent.VK_1), () -> {
+      mainPane().setSelectedComponent(mainPane().getEditTabbedPane());
+      if (mainPane().getEditPane() != null) {
+         mainPane().getEditPane().getEditor().requestFocusInWindow();
+      }
+   });
+   private final Action showExecute = action("Execute", "Watch the assembled program run", view(KeyEvent.VK_2),
+      () -> mainPane().setSelectedComponent(mainPane().getExecutePane()));
+   // Control, not Command, on every system: the Mac keeps Command-Tab for itself.
+   private final Action nextFile = action("Next File", "Show the next open file",
+      KeyStroke.getKeyStroke(KeyEvent.VK_TAB, InputEvent.CTRL_DOWN_MASK), () -> files().showNeighbor(1));
+   private final Action previousFile = action("Previous File", "Show the previous open file",
+      KeyStroke.getKeyStroke(KeyEvent.VK_TAB, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
+      () -> files().showNeighbor(-1));
+
    // The simulator recognizes Go, Step, Pause and Stop by these names.
    private final Action assemble = new RunAssembleAction("Assemble", Glyph.ASSEMBLE,
       "Assemble the program and clear its breakpoints", null, function(KeyEvent.VK_F3), this);
@@ -151,6 +167,7 @@ public class VenusUI extends JFrame {
       setJMenuBar(menus());
       setContentPane(layOut());
       integrateWithDesktop();
+      KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(this::switchFile);
       FileStatus.reset();
       FileStatus.set(FileStatus.NO_FILE);
 
@@ -185,12 +202,45 @@ public class VenusUI extends JFrame {
       return mainPane;
    }
 
+   private EditTabbedPane files() {
+      return (EditTabbedPane) mainPane.getEditTabbedPane();
+   }
+
+   /**
+    * Switches files on Control-Tab. Swing and Cocoa both use that key to move between controls, and
+    * would take it before the menu saw it.
+    */
+   private boolean switchFile(KeyEvent e) {
+      Component target = e.getComponent();
+      if (target != this && SwingUtilities.getWindowAncestor(target) != this) {
+         return false;
+      }
+      if (e.getID() == KeyEvent.KEY_TYPED) {
+         return e.isControlDown() && (e.getKeyChar() == '\t' || e.getKeyChar() == '\u0019');
+      }
+      KeyStroke stroke = KeyStroke.getKeyStrokeForEvent(e);
+      for (Action action : List.of(nextFile, previousFile)) {
+         if (stroke.equals(action.getValue(Action.ACCELERATOR_KEY))) {
+            if (action.isEnabled()) {
+               action.actionPerformed(new ActionEvent(this, ActionEvent.ACTION_PERFORMED, null));
+            }
+            return true;
+         }
+      }
+      return false;
+   }
+
    private static KeyStroke key(int code) {
       return key(code, 0);
    }
 
    private static KeyStroke key(int code, int modifiers) {
       return KeyStroke.getKeyStroke(code, COMMAND | modifiers);
+   }
+
+   /** Command with a number on the Mac, where Option types characters, and Alt with one elsewhere. */
+   private static KeyStroke view(int code) {
+      return KeyStroke.getKeyStroke(code, Theme.MAC ? COMMAND : InputEvent.ALT_DOWN_MASK);
    }
 
    private static KeyStroke function(int code) {
@@ -225,7 +275,7 @@ public class VenusUI extends JFrame {
          canDump ? dump : null));
       bar.add(menu("Edit", undo, redo, null, cut, copy, paste, selectAll, null, find, findNext));
       bar.add(menu("Run", assemble, go, step, backstep, pause, stop, resetAction, null, clearBreakpoints, toggleBreakpoints));
-      bar.add(menu("View",
+      bar.add(menu("View", showEdit, showExecute, null, nextFile, previousFile, null,
          check("Labels", settings.getBooleanSetting(Settings.LABEL_WINDOW_VISIBILITY), on -> {
             mainPane.getExecutePane().setLabelWindowVisibility(on);
             settings.setBooleanSetting(Settings.LABEL_WINDOW_VISIBILITY, on);
@@ -430,7 +480,7 @@ public class VenusUI extends JFrame {
       boolean file = state != FileStatus.NO_FILE && !running;
       boolean assembled = state == FileStatus.RUNNABLE || state == FileStatus.TERMINATED;
       enable(!running, newFile, open, delayedBranching, memoryConfiguration);
-      enable(file, close, closeAll, save, saveAs, saveAll, find, findNext);
+      enable(file, close, closeAll, save, saveAs, saveAll, find, findNext, nextFile, previousFile);
       enable(assembled, dump);
       enable(running, pause, stop);
       switch (state) {
