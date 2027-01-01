@@ -36,6 +36,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     /**
     * Action  for the Run -&gt; Backstep menu item
     */   			
+    @SuppressWarnings("serial")
     public class RunBackstepAction extends GuiAction {
    	 
       String name;
@@ -56,7 +57,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             JOptionPane.showMessageDialog(mainUI,"The program must be assembled before it can be run.");
             return;
          }
-         mainUI.setStarted(true);
+         VenusUI.setStarted(true);
          mainUI.messagesPane.setSelectedComponent(mainUI.messagesPane.runTab);
          executePane.getTextSegmentWindow().setCodeHighlighting(true);
       		
@@ -93,7 +94,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             executePane.getTextSegmentWindow().highlightStepAtAddress(RegisterFile.getProgramCounter()-4);
          }
          */
-            mainUI.setReset(false);   
+            VenusUI.setReset(false);   
          }
       }
    }

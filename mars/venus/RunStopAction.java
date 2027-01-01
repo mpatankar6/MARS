@@ -37,6 +37,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /**
     * Action class for the Run -&gt; Stop menu item (and toolbar icon)
     */
+    @SuppressWarnings("serial")
     public class RunStopAction extends GuiAction  {
    	
    

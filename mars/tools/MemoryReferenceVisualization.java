@@ -1,4 +1,6 @@
    package mars.tools;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import javax.swing.*;
    import javax.swing.border.*;
    import javax.swing.event.*;
@@ -42,6 +44,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	 * maximum use of methods inherited from its abstract superclass AbstractMarsToolAndApplication.
 	 * Pete Sanderson, verison 1.0, 14 November 2006.
 	 */
+    @SuppressWarnings("serial")
     public class MemoryReferenceVisualization extends AbstractMarsToolAndApplication {
    
       private static String version = "Version 1.0";
@@ -192,10 +195,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Rest of the protected methods.  These override do-nothing methods inherited from
    	//  the abstract superclass.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    	
       /**
    	 * Update display when connected MIPS program accesses (data) memory.
@@ -288,9 +291,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return help;  
       }
    	
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Private methods defined to support the above.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       	
    	// UI components and layout for left half of GUI, where settings are specified.
        private JComponent buildOrganizationArea() {
@@ -540,12 +543,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	  
    	  
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Specialized inner classes for modeling and animation.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    	
    
-   	/////////////////////////////////////////////////////////////////////////////
+   	// ///////////////////////////////////////////////////////////////////////////
    	//  Class that represents the panel for visualizing and animating memory reference
    	//  patterns.
        private class GraphicsPanel extends JPanel {
@@ -605,7 +608,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
       
-   	/////////////////////////////////////////////////////////////////////
+   	// ///////////////////////////////////////////////////////////////////
    	// Class that simply defines UI controls for use with slider to view and/or 
    	// change the color associated with each memory reference count value.
    	
@@ -684,7 +687,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    		
-   	////////////////////////////////////////////////////////////////////////////////
+   	// //////////////////////////////////////////////////////////////////////////////
    	// Object that represents mapping from counter value to color it is displayed as.
    	//
        private class CounterColorScale {
@@ -739,7 +742,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    	
-   	///////////////////////////////////////////////////////////////////////////////////////
+   	// /////////////////////////////////////////////////////////////////////////////////////
       // Each object represents beginning of a counter value range (non-negative integer) and
    	// color for rendering the range.  High end of the range is defined as low end of the
    	// next range minus 1.  For last range, high end is Integer.MAX_VALUE.
@@ -758,7 +761,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    	
-      ////////////////////////////////////////////////////////////////////////
+      // //////////////////////////////////////////////////////////////////////
    	// Represents grid of memory access counts
        private class Grid {
       

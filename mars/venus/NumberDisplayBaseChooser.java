@@ -40,6 +40,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  * is added later, the Component will need to change.
  */
  
+    @SuppressWarnings({"serial", "this-escape"})
     public class NumberDisplayBaseChooser extends JCheckBox {
       public static final int DECIMAL = 10;
       public static final int HEXADECIMAL = 16;

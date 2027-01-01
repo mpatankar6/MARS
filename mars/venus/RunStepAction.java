@@ -37,6 +37,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     /**
     * Action  for the Run -&gt; Step menu item
     */   			
+    @SuppressWarnings("serial")
     public class RunStepAction extends GuiAction {
    	 
       String name;
@@ -53,10 +54,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          executePane = mainUI.getMainPane().getExecutePane();
          boolean done = false;
          if(FileStatus.isAssembled()){
-			   if (!mainUI.getStarted()) {  // DPS 17-July-2008
+			   if (!VenusUI.getStarted()) {  // DPS 17-July-2008
 				   processProgramArgumentsIfAny();
 				}
-            mainUI.setStarted(true);
+            VenusUI.setStarted(true);
             mainUI.messagesPane.setSelectedComponent(mainUI.messagesPane.runTab);
             executePane.getTextSegmentWindow().setCodeHighlighting(true);
             mainUI.setMenuStateStepping();
@@ -109,10 +110,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 				executePane.getTextSegmentWindow().unhighlightAllSteps();
             executePane.getTextSegmentWindow().highlightStepAtAddress(RegisterFile.getProgramCounter()-4);
          }
-         mainUI.setReset(false);   
+         VenusUI.setReset(false);   
       }
 		
-		////////////////////////////////////////////////////////////////////////////////////
+		// //////////////////////////////////////////////////////////////////////////////////
 		// Method to store any program arguments into MIPS memory and registers before
 		// execution begins. Arguments go into the gap between $sp and kernel memory.  
 		// Argument pointers and count go into runtime stack and $sp is adjusted accordingly.
@@ -120,7 +121,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        private void processProgramArgumentsIfAny() {
          String programArguments = executePane.getTextSegmentWindow().getProgramArguments();
          if (programArguments == null || programArguments.length() == 0 ||
-		       !Globals.getSettings().getProgramArguments()) {
+		       !Globals.getSettings().getBooleanSetting(Settings.PROGRAM_ARGUMENTS)) {
             return;
          }
 			new ProgramArgumentList(programArguments).storeProgramArguments();

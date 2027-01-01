@@ -1,4 +1,5 @@
    package mars.tools;
+   import mars.util.Observable;
    import javax.swing.*;
    import javax.swing.border.*;
    import java.awt.*;
@@ -45,6 +46,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	 * animating the block of initial access (first block of set).  Now it animates the block 
 	 * of final access (where address found or stored).  Also added log display to GUI (previously System.out).</p>
 	 */
+    @SuppressWarnings("serial")
     public class CacheSimulator extends AbstractMarsToolAndApplication {
       private static volatile boolean debug = false; // controls display of debugging info
       private static String version = "Version 1.2";
@@ -150,7 +152,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return results;
       }
    	
-   	////////////////////////////////////////////////////////////////////////////
+   	// //////////////////////////////////////////////////////////////////////////
        private JComponent buildLogArea() {
          logPanel = new JPanel();
          TitledBorder ltb =new TitledBorder("Runtime Log");
@@ -178,7 +180,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   	////////////////////////////////////////////////////////////////////////////
+   	// //////////////////////////////////////////////////////////////////////////
        private JComponent buildOrganizationArea() {
          JPanel organization = new JPanel(new GridLayout(3,2));
          TitledBorder otb =new TitledBorder("Cache Organization");
@@ -305,7 +307,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    	
-   	////////////////////////////////////////////////////////////////////////////
+   	// //////////////////////////////////////////////////////////////////////////
        private JComponent buildPerformanceArea() {
          JPanel performance = new JPanel(new GridLayout(1,2));
          TitledBorder ptb =new TitledBorder("Cache Performance");
@@ -412,10 +414,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    
    
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Rest of the protected methods.  These override do-nothing methods inherited from
    	//  the abstract superclass.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    	
       /**
    	 * Apply caching policies and update display when connected MIPS program accesses (data) memory.
@@ -510,9 +512,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    	
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Private methods defined to support the above.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    
    	// Will determine range of choices for "set size in blocks", which is determined both by
    	// the number of blocks in the cache and by placement policy.
@@ -606,11 +608,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Specialized inner classes for cache modeling and animation.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    	
-    	/////////////////////////////////////////////////////////////////////////
+    	// ///////////////////////////////////////////////////////////////////////
    	// Represents a block in the cache.  Since we are only simulating
    	// cache performance, there's no need to actually store memory contents.
        private class CacheBlock {
@@ -626,7 +628,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }
    
-    	/////////////////////////////////////////////////////////////////////////
+    	// ///////////////////////////////////////////////////////////////////////
    	// Represents the outcome of a cache access.  There are two parts:
    	// whether it was a hit or not, and in which block is the value stored.
    	// In the case of a hit, the block associated with address.  In the case of
@@ -646,7 +648,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }
    		
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	// Abstract Cache class.  Subclasses will implement specific policies.
        private abstract class AbstractCache {
          private int numberOfBlocks, blockSizeInWords, setSizeInBlocks, numberOfSets;
@@ -724,7 +726,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	   	
    	
-     	//////////////////////////////////////////////////////////////////////////////
+     	// ////////////////////////////////////////////////////////////////////////////
    	// Implements any of the well-known cache organizations.  Physical memory
    	// address is partitioned depending on organization:
    	//    Direct Mapping:    [ tag | block | word | byte ]
@@ -855,7 +857,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }
    	
-   	//////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////
    	//  Class to display animated cache
    	//
        private class Animation {

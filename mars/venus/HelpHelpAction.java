@@ -42,6 +42,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     /**
     * Action  for the Help -&gt; Help menu item
     */   			
+    @SuppressWarnings("serial")
     public class HelpHelpAction extends GuiAction {
        public  HelpHelpAction(String name, Icon icon, String descrip,
                              Integer mnemonic, KeyStroke accel, VenusUI gui) {
@@ -111,7 +112,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          dialog.setLocationRelativeTo(mainUI);
          dialog.setVisible(true);
       
-      //////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////
       }
    	
    	
@@ -280,9 +281,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return mipsHelpInfo;
       }
    	
-   	///////////////  Methods to construct MIPS help tabs from internal MARS objects  //////////////
+   	// /////////////  Methods to construct MIPS help tabs from internal MARS objects  //////////////
    				 
-       /////////////////////////////////////////////////////////////////////////////
+       // ///////////////////////////////////////////////////////////////////////////
        private JScrollPane createMipsDirectivesHelpPane() {
          Vector<String> exampleList = new Vector<>();
          String blanks = "            ";  // 12 blanks
@@ -299,7 +300,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return mipsScrollPane;
       }
    	
-   	 ////////////////////////////////////////////////////////////////////////////
+   	 // //////////////////////////////////////////////////////////////////////////
        private JScrollPane createMipsInstructionHelpPane(String instructionClassName) {
          List<Instruction> instructionList = Globals.instructionSet.getInstructionList();
          Vector<String> exampleList = new Vector<>(instructionList.size());

@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+@SuppressWarnings({"serial", "this-escape"})
 public class FunctionUnitVisualization extends JFrame {
 
 	private JPanel contentPane;
@@ -17,7 +18,7 @@ public class FunctionUnitVisualization extends JFrame {
 	private int alu = 4;
 	private int currentUnit;
 
-	/**
+	/*
 	 * Launch the application.
 	 */
 

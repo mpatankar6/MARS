@@ -231,7 +231,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    
-   ////  Use these to intialize Memory static variables at launch
+   // //  Use these to intialize Memory static variables at launch
    			
        public static int getDefaultTextBaseAddress() {
          return defaultConfigurationItemValues[0];

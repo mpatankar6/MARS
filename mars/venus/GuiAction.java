@@ -35,6 +35,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	 * option.
 	 */
 	 
+    @SuppressWarnings({"serial", "this-escape"})
     public class GuiAction extends AbstractAction {
       protected VenusUI mainUI;
      

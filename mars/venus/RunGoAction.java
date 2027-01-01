@@ -40,6 +40,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /**
     * Action class for the Run -&gt; Go menu item (and toolbar icon)
     */
+    @SuppressWarnings("serial")
     public class RunGoAction extends GuiAction  {
    	
       public static int defaultMaxSteps = -1; // "forever", formerly 10000000; // 10 million
@@ -59,12 +60,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          name = this.getValue(Action.NAME).toString();
          executePane = mainUI.getMainPane().getExecutePane();
          if(FileStatus.isAssembled()){
-			   if (!mainUI.getStarted()) {
+			   if (!VenusUI.getStarted()) {
                processProgramArgumentsIfAny();  // DPS 17-July-2008
             }			
-            if(mainUI.getReset()|| mainUI.getStarted()){
+            if(VenusUI.getReset()|| VenusUI.getStarted()){
             
-               mainUI.setStarted(true);  // added 8/27/05
+               VenusUI.setStarted(true);  // added 8/27/05
             	
                mainUI.messagesPane.postMarsMessage(
                        name+": running "+FileStatus.getFile().getName()+"\n\n");
@@ -82,7 +83,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             }            
             else{
                // This should never occur because at termination the Go and Step buttons are disabled.
-               JOptionPane.showMessageDialog(mainUI,"reset "+mainUI.getReset()+" started "+mainUI.getStarted());//"You must reset before you can execute the program again.");                 
+               JOptionPane.showMessageDialog(mainUI,"reset "+VenusUI.getReset()+" started "+VenusUI.getStarted());//"You must reset before you can execute the program again.");                 
             }
          }
          else{
@@ -120,7 +121,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          executePane.getCoprocessor0Window().updateRegisters();
          executePane.getDataSegmentWindow().updateValues();
          FileStatus.set(FileStatus.RUNNABLE);
-         mainUI.setReset(false);
+         VenusUI.setReset(false);
       }
    
    	/**
@@ -180,7 +181,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                break;
          }
          RunGoAction.resetMaxSteps();
-         mainUI.setReset(false);
+         VenusUI.setReset(false);
       }
    	
    	/**
@@ -191,7 +192,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          maxSteps = defaultMaxSteps;
       }
    	
-		////////////////////////////////////////////////////////////////////////////////////
+		// //////////////////////////////////////////////////////////////////////////////////
 		// Method to store any program arguments into MIPS memory and registers before
 		// execution begins. Arguments go into the gap between $sp and kernel memory.  
 		// Argument pointers and count go into runtime stack and $sp is adjusted accordingly.
@@ -199,7 +200,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        private void processProgramArgumentsIfAny() {
          String programArguments = executePane.getTextSegmentWindow().getProgramArguments();
          if (programArguments == null || programArguments.length() == 0 ||
-			    !Globals.getSettings().getProgramArguments()) {
+			    !Globals.getSettings().getBooleanSetting(Settings.PROGRAM_ARGUMENTS)) {
             return;
          }
 			new ProgramArgumentList(programArguments).storeProgramArguments();

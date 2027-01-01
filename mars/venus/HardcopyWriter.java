@@ -40,6 +40,7 @@
  * A character output stream that sends output to a printer.  I made only
  * a couple minor changes -- Pete Sanderson
  **/
+    @SuppressWarnings("serial")
     public class HardcopyWriter extends Writer {
    // These are the instance variables for the class
       protected PrintJob job; // The PrintJob object in use

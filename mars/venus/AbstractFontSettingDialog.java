@@ -42,6 +42,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /**
     * Abstract class for a font selection dialog.
     */
+    @SuppressWarnings({"serial", "this-escape"})
     public abstract class AbstractFontSettingDialog extends JDialog  {
     
       JDialog editorDialog;
@@ -201,7 +202,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        protected abstract void apply(Font font);
    	
    
-   /////////////////////////////////////////////////////////////////////
+   // ///////////////////////////////////////////////////////////////////
    //
    // Method and two classes to permit one or more horizontal separators
    // within a combo box list.  I obtained this code on 13 July 2007 
@@ -212,7 +213,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    // to keep a list of recently-used fonts like Word does.  The list
    // of common font families is static.
    //
-   /////////////////////////////////////////////////////////////////////
+   // ///////////////////////////////////////////////////////////////////
    
       private static String SEPARATOR = "___SEPARATOR____";
    

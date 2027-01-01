@@ -38,6 +38,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /**
     * Action  for the Run -&gt; Reset menu item
     */   
+    @SuppressWarnings("serial")
     public class RunResetAction extends GuiAction {
    	 
        public RunResetAction(String name, Icon icon, String descrip,
@@ -89,8 +90,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          executePane.getTextSegmentWindow().highlightStepAtPC();
          mainUI.getRegistersPane().setSelectedComponent(executePane.getRegistersWindow());
          FileStatus.set(FileStatus.RUNNABLE);
-         mainUI.setReset(true);
-         mainUI.setStarted(false);
+         VenusUI.setReset(true);
+         VenusUI.setStarted(false);
       
          // Aug. 24, 2005 Ken Vollmar
          SystemIO.resetFiles( );  // Ensure that I/O "file descriptors" are initialized for a new program run

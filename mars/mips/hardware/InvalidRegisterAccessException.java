@@ -37,6 +37,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  * @version July 2005
  **/
 
+@SuppressWarnings("serial")
 public class InvalidRegisterAccessException extends Exception {  
    private ErrorList errs;
 

@@ -1,4 +1,6 @@
 package mars.tools;
+   import mars.util.Observer;
+
 
 /*
 Copyright (c) 2003-2006,  Pete Sanderson and Kenneth Vollmar

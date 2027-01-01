@@ -53,6 +53,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  *  @version 1.0.
  *  9 July 2007.
  */
+    @SuppressWarnings("serial")
     public class ScreenMagnifier implements MarsTool {
    
        public String getName() {
@@ -82,6 +83,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    http://www.javaworld.com/javaworld/jw-04-2006/jw-0424-funandgames.html
 */
 
+    @SuppressWarnings({"serial", "this-escape"})
     class Magnifier extends JFrame implements ComponentListener {
       static Robot robot;
       JButton close, capture, settings;
@@ -320,12 +322,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-      //////////////////////////////////////////////////////////////////////   
-      //////
-      ////// These four methods are required for ComponentListener interface.
-   	////// Note: due to single inheritance, I can't extend ComponentAdaptor. 
-      //////
-      //////////////////////////////////////////////////////////////////////  
+      // ////////////////////////////////////////////////////////////////////   
+      // ////
+      // //// These four methods are required for ComponentListener interface.
+   	// //// Note: due to single inheritance, I can't extend ComponentAdaptor. 
+      // ////
+      // ////////////////////////////////////////////////////////////////////  
        /** 
    	  *  Respond to frame movement event by showing new image based on
    	  *  the screen section of interest for this new position.  This event
@@ -390,6 +392,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  *  Specialized class for the magnifier's settings dialog.
  */
  
+    @SuppressWarnings({"serial", "this-escape"})
     class SettingsDialog extends JDialog {
       JButton applyButton, cancelButton;
       JCheckBox captureResizeCheckBox, captureMoveCheckBox, captureRescaleCheckBox;
@@ -600,6 +603,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  *  This class defines a specialized panel for displaying a captured image.
  */
 
+    @SuppressWarnings({"serial", "this-escape"})
     class MagnifierImage extends JPanel  {
     
       // Enclosing JFrame for this panel -- the Screen Magnifier itself.

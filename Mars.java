@@ -36,6 +36,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
     public class Mars {
        public static void main(String[] args) {
+         if (args.length == 0) {
+            // The Mac reads these once, as its window system starts.
+            System.setProperty("apple.laf.useScreenMenuBar", "true");
+            System.setProperty("apple.awt.application.name", "MARS");
+            System.setProperty("apple.awt.application.appearance", "system");
+         }
          new mars.MarsLaunch(args);
       }
    } 

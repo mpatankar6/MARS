@@ -1,547 +1,311 @@
-   package mars.venus;
-   import mars.*;
-   import javax.swing.*;
-   import javax.swing.text.*;
-   import java.awt.*;
-   import java.awt.event.*;
-   import javax.swing.event.DocumentListener;
-   import javax.swing.undo.UndoableEdit;
-   import mars.simulator.Simulator;
-   import javax.swing.event.DocumentEvent;
-   import javax.swing.text.Position.Bias;
+package mars.venus;
 
-/*
-Copyright (c) 2003-2010,  Pete Sanderson and Kenneth Vollmar
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.EventQueue;
+import java.awt.FlowLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.io.File;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
+import javax.swing.text.BadLocationException;
+import mars.ErrorList;
+import mars.Globals;
+import mars.simulator.Simulator;
+import mars.venus.ui.ConsoleInput;
+import mars.venus.ui.MarsLookAndFeel;
+import mars.venus.ui.Theme;
 
-Developed by Pete Sanderson (psanderson@otterbein.edu)
-and Kenneth Vollmar (kenvollmar@missouristate.edu)
+/** Assembler messages, and the running program's console with its input field. */
+@SuppressWarnings("this-escape")
+public class MessagesPane extends JTabbedPane {
+   private static final long serialVersionUID = 1L;
 
-Permission is hereby granted, free of charge, to any person obtaining 
-a copy of this software and associated documentation files (the 
-"Software"), to deal in the Software without restriction, including 
-without limitation the rights to use, copy, modify, merge, publish, 
-distribute, sublicense, and/or sell copies of the Software, and to 
-permit persons to whom the Software is furnished to do so, subject 
-to the following conditions:
+   public static final int MAXIMUM_SCROLLED_CHARACTERS = Globals.maximumMessageCharacters;
+   public static final int NUMBER_OF_CHARACTERS_TO_CUT = Globals.maximumMessageCharacters / 10;
 
-The above copyright notice and this permission notice shall be 
-included in all copies or substantial portions of the Software.
+   final JTextArea assemble = textArea();
+   final JTextArea run = textArea();
+   final JPanel assembleTab;
+   final JPanel runTab;
+   private final ConsoleInput input = new ConsoleInput();
+   private final StringBuilder pendingRunOutput = new StringBuilder();
+   private boolean runOutputFlushPending;
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF 
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. 
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR 
-ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF 
-CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION 
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-(MIT license, http://www.opensource.org/licenses/mit-license.html)
- */
-
-/**
-  *  Creates the message window at the bottom of the UI.
-  *   @author Team JSpim
-  **/
-
-    public class MessagesPane extends JTabbedPane{
-      JTextArea assemble, run;
-      JPanel assembleTab, runTab;
-   	// These constants are designed to keep scrolled contents of the 
-   	// two message areas from becoming overwhelmingly large (which
-   	// seems to slow things down as new text is appended).  Once it
-   	// reaches MAXIMUM_SCROLLED_CHARACTERS in length then cut off 
-   	// the first NUMBER_OF_CHARACTERS_TO_CUT characters.  The latter
-   	// must obviously be smaller than the former.
-      public static final int MAXIMUM_SCROLLED_CHARACTERS = Globals.maximumMessageCharacters;
-      public static final int NUMBER_OF_CHARACTERS_TO_CUT = Globals.maximumMessageCharacters/10 ; // 10%
-      private final StringBuilder pendingRunOutput = new StringBuilder();
-      private boolean runOutputFlushPending = false;
-   
-   /**
-     *  Constructor for the class, sets up two fresh tabbed text areas for program feedback.
-     **/
-   
-       public MessagesPane() {
-         super();
-         this.setMinimumSize(new Dimension(0,0));
-         assemble= new JTextArea();
-         run= new JTextArea();
-         assemble.setEditable(false); 
-         run.setEditable(false);
-      	// Set both text areas to mono font.  For assemble
-      	// pane, will make messages more readable.  For run
-      	// pane, will allow properly aligned "text graphics"
-      	// DPS 15 Dec 2008
-         Font monoFont = new Font(Font.MONOSPACED, Font.PLAIN, 12);
-         assemble.setFont(monoFont);
-         run.setFont(monoFont);      	
-      	
-         JButton assembleTabClearButton = new JButton("Clear");
-         assembleTabClearButton.setToolTipText("Clear the Mars Messages area");
-         assembleTabClearButton.addActionListener(
-                new ActionListener() {
-                   public void actionPerformed(ActionEvent e){ 
-                     assemble.setText("");
-                  }
-               });
-         assembleTab = new JPanel(new BorderLayout());
-         assembleTab.add(createBoxForButton(assembleTabClearButton),BorderLayout.WEST);
-         assembleTab.add(new JScrollPane(assemble, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, 
-                       ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED), BorderLayout.CENTER);
-         assemble.addMouseListener(
-                new MouseAdapter() {
-                   public void mouseClicked(MouseEvent e) {
-                     String text;
-                     int lineStart = 0;
-                     int lineEnd = 0;
-                     try {
-                        int line = assemble.getLineOfOffset(assemble.viewToModel(e.getPoint()));
-                        lineStart = assemble.getLineStartOffset(line);
-                        lineEnd = assemble.getLineEndOffset(line);
-                        text = assemble.getText(lineStart, lineEnd-lineStart);
-                     } 
-                         catch (BadLocationException ble) {
-                           text = "";
-                        }
-                     if (text.length() > 0) {
-                     // If error or warning, parse out the line and column number.
-                        if (text.startsWith(ErrorList.ERROR_MESSAGE_PREFIX) || text.startsWith(ErrorList.WARNING_MESSAGE_PREFIX)) {
-                           assemble.select(lineStart,lineEnd); 
-                           assemble.setSelectionColor(Color.YELLOW);
-                           assemble.setSelectedTextColor(Color.BLACK);
-                           assemble.repaint();
-                           int separatorPosition = text.indexOf(ErrorList.MESSAGE_SEPARATOR);
-                           if (separatorPosition >= 0) {
-                              text = text.substring(0,separatorPosition);
-                           }
-                           String[] stringTokens = text.split("\\s"); // tokenize with whitespace delimiter
-                           String lineToken = ErrorList.LINE_PREFIX.trim();
-                           String columnToken = ErrorList.POSITION_PREFIX.trim();
-                           String lineString = "";
-                           String columnString = "";
-                           for (int i=0; i<stringTokens.length;i++) {
-                              if (stringTokens[i].equals(lineToken) && i < stringTokens.length-1) 
-                                 lineString = stringTokens[i+1];
-                              if (stringTokens[i].equals(columnToken) && i < stringTokens.length-1) 
-                                 columnString = stringTokens[i+1];
-                           }
-                           int line = 0;
-                           int column = 0;
-                           try {
-                              line = Integer.parseInt(lineString);
-                           } 
-                               catch (NumberFormatException nfe) {
-                                 line = 0;
-                              }
-                           try {
-                              column = Integer.parseInt(columnString);
-                           } 
-                               catch (NumberFormatException nfe) {
-                                 column = 0;
-                              }
-                        		// everything between FILENAME_PREFIX and LINE_PREFIX is filename.
-                           int fileNameStart = text.indexOf(ErrorList.FILENAME_PREFIX)+ErrorList.FILENAME_PREFIX.length();
-                           int fileNameEnd = text.indexOf(ErrorList.LINE_PREFIX);
-                           String fileName = "";
-                           if (fileNameStart < fileNameEnd && fileNameStart >= ErrorList.FILENAME_PREFIX.length()) {
-                              fileName = text.substring(fileNameStart, fileNameEnd).trim();
-                           } 
-                           if (fileName != null && fileName.length() > 0) {
-                              selectEditorTextLine(fileName, line, column);
-                              selectErrorMessage(fileName, line, column);    
-                           }                    
-                        }
-                     }
-                  }
-               });	
-      				      					  
-         JButton runTabClearButton = new JButton("Clear");
-         runTabClearButton.setToolTipText("Clear the Run I/O area");
-         runTabClearButton.addActionListener(
-                new ActionListener() {
-                   public void actionPerformed(ActionEvent e){ 
-                     run.setText("");
-                  }
-               });
-         runTab = new JPanel(new BorderLayout());
-         runTab.add(createBoxForButton(runTabClearButton),BorderLayout.WEST);
-         runTab.add(new JScrollPane(run, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, 
-                       ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED), BorderLayout.CENTER);				
-         this.addTab("Mars Messages", assembleTab);
-         this.addTab("Run I/O", runTab);
-         this.setToolTipTextAt(0,"Messages produced by Run menu. Click on assemble error message to select erroneous line");
-         this.setToolTipTextAt(1,"Simulated MIPS console input and output");
-      }
-   	
-      // Center given button in a box, centered vertically and 6 pixels on left and right
-       private Box createBoxForButton(JButton button) {
-         Box buttonRow = Box.createHorizontalBox();
-         buttonRow.add(Box.createHorizontalStrut(6));
-         buttonRow.add(button);
-         buttonRow.add(Box.createHorizontalStrut(6));
-         Box buttonBox = Box.createVerticalBox();
-         buttonBox.add(Box.createVerticalGlue());
-         buttonBox.add(buttonRow);
-         buttonBox.add(Box.createVerticalGlue());
-         return buttonBox;
-      }
-   	
-   	/**
-   	 *  Will select the Mars Messages tab error message that matches the given 
-   	 *  specifications, if it is found. Matching is done by constructing
-   	 *  a string using the parameter values and searching the text area for the last 
-   	 *  occurrance of that string.
-   	 *  @param fileName  A String containing the file path name.
-   	 *  @param line  Line number for error message
-   	 *  @param column Column number for error message
-   	 */
-       public void selectErrorMessage(String fileName, int line, int column) {
-         String errorReportSubstring = new java.io.File(fileName).getName() + ErrorList.LINE_PREFIX + line + ErrorList.POSITION_PREFIX + column;
-         int textPosition = assemble.getText().lastIndexOf(errorReportSubstring);
-         if (textPosition >= 0) {
-            int textLine = 0;
-            int lineStart = 0;
-            int lineEnd = 0;
-            try {
-               textLine = assemble.getLineOfOffset(textPosition);
-               lineStart = assemble.getLineStartOffset(textLine);
-               lineEnd = assemble.getLineEndOffset(textLine);
-               assemble.setSelectionColor(Color.YELLOW);
-               assemble.setSelectedTextColor(Color.BLACK);
-               assemble.select(lineStart,lineEnd);
-               assemble.getCaret().setSelectionVisible(true);
-               assemble.repaint();               
-            } 
-                catch (BadLocationException ble) {
-               // If there is a problem, simply skip the selection
-               }
-         } 	
-      }
-   
-   	
-   	/**
-   	 *  Will select the specified line in an editor tab.  If the file is open
-   	 *  but not current, its tab will be made current.  If the file is not open,
-   	 *  it will be opened in a new tab and made current, however the line will
-   	 *  not be selected (apparent apparent problem with JEditTextArea). 
-   	 *  @param fileName  A String containing the file path name.
-   	 *  @param line  Line number for error message
-   	 *  @param column Column number for error message
-   	 */   
-       public void selectEditorTextLine(String fileName, int line, int column) {
-         EditTabbedPane editTabbedPane = (EditTabbedPane) Globals.getGui().getMainPane().getEditTabbedPane();      
-         EditPane editPane, currentPane = null;
-         editPane = editTabbedPane.getEditPaneForFile(new java.io.File(fileName).getPath());
-         if (editPane != null) {
-            if (editPane != editTabbedPane.getCurrentEditTab()) {
-               editTabbedPane.setCurrentEditTab(editPane);
-            }
-            currentPane = editPane;		
-         } 
-         else {	// file is not open.  Try to open it.
-            if (editTabbedPane.openFile(new java.io.File(fileName))) {
-               currentPane = editTabbedPane.getCurrentEditTab();
-            }
+   public MessagesPane() {
+      setMinimumSize(new Dimension(0, 120));
+      assembleTab = tab(assemble, null);
+      runTab = tab(run, input);
+      addTab("Messages", assembleTab);
+      addTab("Console", runTab);
+      setToolTipTextAt(0, "Assembler and run messages. Click an error to go to its line");
+      setToolTipTextAt(1, "What the running program prints and reads");
+      assemble.addMouseListener(new MouseAdapter() {
+         @Override
+         public void mouseClicked(MouseEvent e) {
+            openErrorAt(assemble.viewToModel2D(e.getPoint()));
          }
-      	// If editPane == null, it means the desired file was not open.  Line selection
-      	// does not properly with the JEditTextArea editor in this situation (it works
-      	// fine for the original generic editor).  So we just won't do it. DPS 9-Aug-2010
-         if (editPane != null && currentPane != null) {
-            currentPane.selectLine(line, column); 
+      });
+      // Stop and Pause must also end a wait for input, or the simulator would never notice them.
+      Simulator.getInstance().addStopListener(s -> EventQueue.invokeLater(input::interrupt));
+      input.addPropertyChangeListener("waiting", e -> {
+         if (Globals.getGui() != null) {
+            Globals.getGui().updateStatus();
          }
-      }
-   	
-   	/**
-   	 * Returns component used to display assembler messages
-   	 *
-   	 * @return assembler message text component
-   	 */
-       public JTextArea getAssembleTextArea() {
-         return assemble;
-      }
-   	/**
-   	 * Returns component used to display runtime messages
-   	 *
-   	 * @return runtime message text component
-   	 */   	
-       public JTextArea getRunTextArea() {
-         return run;
-      }
-   	
-   	/**
-   	 *  Post a message to the assembler display
-   	 *
-   	 *  @param message String to append to assembler display text
-   	 */
-       public void postMarsMessage(String message) {
-         assemble.append(message);
-      	// can do some crude cutting here.  If the document gets "very large", 
-      	// let's cut off the oldest text. This will limit scrolling but the limit 
-      	// can be set reasonably high.
-         if (assemble.getDocument().getLength() > MAXIMUM_SCROLLED_CHARACTERS) {
-            try {
-               assemble.getDocument().remove(0, NUMBER_OF_CHARACTERS_TO_CUT);
-            } 
-                catch (BadLocationException ble) { 
-               		   // only if NUMBER_OF_CHARACTERS_TO_CUT > MAXIMUM_SCROLLED_CHARACTERS
-               }
+      });
+   }
+
+   private static JTextArea textArea() {
+      JTextArea area = new JTextArea() {
+         private static final long serialVersionUID = 1L;
+
+         @Override
+         public void updateUI() {
+            super.updateUI();
+            setFont(Theme.mono(12));
          }
-         assemble.setCaretPosition(assemble.getDocument().getLength());
-         setSelectedComponent(assembleTab);
-      }
-   	
-      /**
-   	 *  Post a message to the runtime display
-   	 *
-   	 *  @param message String to append to runtime display text
-   	 */
-   	// The work of this method is done by "invokeLater" because
-   	// its JTextArea is maintained by the main event thread
-   	// but also used, via this method, by the execution thread for 
-   	// "print" syscalls. "invokeLater" schedules the code to be
-   	// run under the event-processing thread no matter what.
-   	// DPS, 23 Aug 2005.
-       public void postRunMessage(String message) {
-         synchronized (pendingRunOutput) {
-            pendingRunOutput.append(message);
-            if (pendingRunOutput.length() > MAXIMUM_SCROLLED_CHARACTERS) {
-               pendingRunOutput.delete(0, pendingRunOutput.length() - MAXIMUM_SCROLLED_CHARACTERS);
-            }
-            if (runOutputFlushPending) {
-               return;
-            }
-            runOutputFlushPending = true;
+      };
+      area.setEditable(false);
+      area.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
+      return area;
+   }
+
+   private static JPanel tab(JTextArea area, JComponent footer) {
+      JPanel panel = new JPanel(new BorderLayout());
+      JScrollPane scroller = new JScrollPane(area);
+      scroller.setBorder(BorderFactory.createEmptyBorder());
+      panel.add(scroller, BorderLayout.CENTER);
+      JButton clear = new JButton("Clear");
+      clear.putClientProperty(MarsLookAndFeel.VARIANT, "tool");
+      clear.setToolTipText("Clear this text");
+      clear.addActionListener(e -> area.setText(""));
+      JPanel side = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 6)) {
+         private static final long serialVersionUID = 1L;
+
+         @Override
+         public void updateUI() {
+            super.updateUI();
+            setBackground(Theme.get().surface());
          }
-         SwingUtilities.invokeLater(
-                new Runnable() { 
-                   public void run() { 
-                     String mess;
-                     synchronized (pendingRunOutput) {
-                        mess = pendingRunOutput.toString();
-                        pendingRunOutput.setLength(0);
-                        runOutputFlushPending = false;
-                     }
-                     setSelectedComponent(runTab);
-                     run.append(mess);
-                  // can do some crude cutting here.  If the document gets "very large", 
-                  // let's cut off the oldest text. This will limit scrolling but the limit 
-                  // can be set reasonably high.
-                     if (run.getDocument().getLength() > MAXIMUM_SCROLLED_CHARACTERS) {
-                        try {
-                           run.getDocument().remove(0, Math.max(NUMBER_OF_CHARACTERS_TO_CUT,
-                              run.getDocument().getLength() - MAXIMUM_SCROLLED_CHARACTERS));
-                        } 
-                            catch (BadLocationException ble) { 
-                           // only if NUMBER_OF_CHARACTERS_TO_CUT > MAXIMUM_SCROLLED_CHARACTERS
-                           }
-                     }
-                  } 
-               });
+      };
+      side.add(clear);
+      panel.add(side, BorderLayout.EAST);
+      if (footer != null) {
+         panel.add(footer, BorderLayout.SOUTH);
       }
-   	
-   	/**
-   	 * Make the assembler message tab current (up front)
-   	 */
-       public void selectMarsMessageTab() {
-         setSelectedComponent(assembleTab);
+      return panel;
+   }
+
+   public ConsoleInput getConsoleInput() {
+      return input;
+   }
+
+   private void openErrorAt(int offset) {
+      String text;
+      try {
+         int line = assemble.getLineOfOffset(offset);
+         int start = assemble.getLineStartOffset(line);
+         text = assemble.getText(start, assemble.getLineEndOffset(line) - start);
       }
-   	/**
-   	 * Make the runtime message tab current (up front)
-   	 */   	
-       public void selectRunMessageTab() {
+      catch (BadLocationException e) {
+         return;
+      }
+      if (!text.startsWith(ErrorList.ERROR_MESSAGE_PREFIX) && !text.startsWith(ErrorList.WARNING_MESSAGE_PREFIX)) {
+         return;
+      }
+      int separator = text.indexOf(ErrorList.MESSAGE_SEPARATOR);
+      if (separator >= 0) {
+         text = text.substring(0, separator);
+      }
+      int nameStart = text.indexOf(ErrorList.FILENAME_PREFIX);
+      int nameEnd = text.lastIndexOf(ErrorList.LINE_PREFIX);
+      if (nameStart < 0 || nameEnd < nameStart + ErrorList.FILENAME_PREFIX.length()) {
+         return;
+      }
+      String file = text.substring(nameStart + ErrorList.FILENAME_PREFIX.length(), nameEnd).trim();
+      int line = numberAfter(text, ErrorList.LINE_PREFIX, nameEnd);
+      int column = numberAfter(text, ErrorList.POSITION_PREFIX, nameEnd);
+      if (!file.isEmpty()) {
+         selectEditorTextLine(file, line, column);
+         selectErrorMessage(file, line, column);
+      }
+   }
+
+   private static int numberAfter(String text, String marker, int from) {
+      int start = text.indexOf(marker, from);
+      if (start < 0) {
+         return 0;
+      }
+      start += marker.length();
+      int end = start;
+      while (end < text.length() && Character.isDigit(text.charAt(end))) {
+         end++;
+      }
+      return end == start ? 0 : Integer.parseInt(text.substring(start, end));
+   }
+
+   public void selectErrorMessage(String fileName, int line, int column) {
+      String wanted = new File(fileName).getName() + ErrorList.LINE_PREFIX + line + ErrorList.POSITION_PREFIX + column;
+      int at = assemble.getText().lastIndexOf(wanted);
+      if (at < 0) {
+         return;
+      }
+      try {
+         int row = assemble.getLineOfOffset(at);
+         assemble.select(assemble.getLineStartOffset(row), assemble.getLineEndOffset(row));
+         assemble.getCaret().setSelectionVisible(true);
+      }
+      catch (BadLocationException e) {
+         // The message scrolled away in the meantime.
+      }
+   }
+
+   public void selectEditorTextLine(String fileName, int line, int column) {
+      EditTabbedPane tabs = (EditTabbedPane) Globals.getGui().getMainPane().getEditTabbedPane();
+      File file = new File(fileName);
+      EditPane pane = tabs.getEditPaneForFile(file.getPath());
+      if (pane != null) {
+         tabs.setCurrentEditTab(pane);
+      }
+      else if (tabs.openFile(file)) {
+         pane = tabs.getCurrentEditTab();
+      }
+      if (pane != null) {
+         Globals.getGui().getMainPane().setSelectedComponent(tabs);
+         pane.selectLine(line, column);
+      }
+   }
+
+   public JTextArea getAssembleTextArea() {
+      return assemble;
+   }
+
+   /** The console text. The clear-screen syscall empties it. */
+   public JTextArea getRunTextArea() {
+      return run;
+   }
+
+   public void postMarsMessage(String message) {
+      assemble.append(message);
+      trim(assemble);
+      assemble.setCaretPosition(assemble.getDocument().getLength());
+      setSelectedComponent(assembleTab);
+   }
+
+   /** May be called from any thread. Output is gathered so a fast program cannot flood the display. */
+   public void postRunMessage(String message) {
+      synchronized (pendingRunOutput) {
+         pendingRunOutput.append(message);
+         int excess = pendingRunOutput.length() - MAXIMUM_SCROLLED_CHARACTERS;
+         if (excess > 0) {
+            pendingRunOutput.delete(0, excess);
+         }
+         if (runOutputFlushPending) {
+            return;
+         }
+         runOutputFlushPending = true;
+      }
+      SwingUtilities.invokeLater(() -> {
          setSelectedComponent(runTab);
+         flushRunOutput();
+      });
+   }
+
+   private void flushRunOutput() {
+      String text;
+      synchronized (pendingRunOutput) {
+         text = pendingRunOutput.toString();
+         pendingRunOutput.setLength(0);
+         runOutputFlushPending = false;
       }
-   
-    	/**
-   	 *  Method used by the SystemIO class to get interactive user input
-   	 *  requested by a running MIPS program (e.g. syscall #5 to read an
-   	 *  integer).  SystemIO knows whether simulator is being run at 
-   	 *  command line by the user, or by the GUI. If run at command line, 
-   	 *  it gets input from System.in rather than here.
-   	 *
-   	 *  This is an overloaded method.  This version, with the String parameter,
-   	 *  is used to get input from a popup dialog.
-   	 *
-   	 *  @param prompt Prompt to display to the user.
-   	 *  @return User input.
-   	 */
-       public String getInputString(String prompt) {
-         final String[] result = new String[] { "" };
-         Runnable showDialog = () -> {
-            JOptionPane pane = new JOptionPane(prompt,JOptionPane.QUESTION_MESSAGE,JOptionPane.DEFAULT_OPTION); 
-            pane.setWantsInput(true);
-            JDialog dialog = pane.createDialog(Globals.getGui(), "MIPS Keyboard Input"); 
-            dialog.setVisible(true); 
-            Object value = pane.getInputValue();
-            result[0] = (value instanceof String && value != JOptionPane.UNINITIALIZED_VALUE) ? (String) value : "";
-         };
-         if (SwingUtilities.isEventDispatchThread()) {
-            showDialog.run();
-         } else {
-            try {
-               SwingUtilities.invokeAndWait(showDialog);
-            } catch (Exception e) {
-               result[0] = "";
-            }
+      run.append(text);
+      trim(run);
+      run.setCaretPosition(run.getDocument().getLength());
+   }
+
+   private static void trim(JTextArea area) {
+      int excess = area.getDocument().getLength() - MAXIMUM_SCROLLED_CHARACTERS;
+      if (excess > 0) {
+         area.replaceRange("", 0, Math.max(NUMBER_OF_CHARACTERS_TO_CUT, excess));
+      }
+   }
+
+   public void selectMarsMessageTab() {
+      setSelectedComponent(assembleTab);
+   }
+
+   public void selectRunMessageTab() {
+      setSelectedComponent(runTab);
+   }
+
+   /** Asks for a line in a dialog. Called by the input syscalls when that setting is on. */
+   public String getInputString(String prompt) {
+      String[] result = {""};
+      Runnable ask = () -> {
+         JOptionPane pane = new JOptionPane(prompt, JOptionPane.QUESTION_MESSAGE, JOptionPane.DEFAULT_OPTION);
+         pane.setWantsInput(true);
+         JDialog dialog = pane.createDialog(Globals.getGui(), "Program Input");
+         dialog.setVisible(true);
+         result[0] = pane.getInputValue() instanceof String s && pane.getInputValue() != JOptionPane.UNINITIALIZED_VALUE
+            ? s : "";
+      };
+      if (SwingUtilities.isEventDispatchThread()) {
+         ask.run();
+      }
+      else {
+         try {
+            SwingUtilities.invokeAndWait(ask);
          }
-         String input = result[0];
-         this.postRunMessage(Globals.userInputAlert+input+"\n");
-         return input;
-      }
-   
-   	/**
-   	 *  Method used by the SystemIO class to get interactive user input
-   	 *  requested by a running MIPS program (e.g. syscall #5 to read an
-   	 *  integer).  SystemIO knows whether simulator is being run at 
-   	 *  command line by the user, or by the GUI. If run at command line, 
-   	 *  it gets input from System.in rather than here.
-   	 *
-   	 *  This is an overloaded method.  This version, with the int parameter,
-   	 *  is used to get input from the MARS Run I/O window.
-   	 *
-   	 *  @param maxLen: maximum length of input. This method returns when maxLen characters have been read. Use -1 for no length restrictions.
-   	 *  @return User input.
-   	 */
-       public String getInputString(int maxLen) {
-         Asker asker = new Asker(maxLen); // Asker defined immediately below.
-         return asker.response();
-      }
-   	  
-   	  ////////////////////////////////////////////////////////////////////////////
-   	  // Thread class for obtaining user input in the Run I/O window (MessagesPane)
-   	  // Written by Ricardo Fernández Pascual [rfernandez@ditec.um.es] December 2009.
-       class Asker implements Runnable {
-         String response;
-         int initialPos;
-         int maxLen;
-          Asker(int maxLen) {
-            this.maxLen = maxLen;
-                // initialPos will be set in run()
+         catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
          }
-         final DocumentListener listener = 
-             new DocumentListener() {
-                public void insertUpdate(final DocumentEvent e) {
-                  EventQueue.invokeLater(
-                         new Runnable() {
-                            public void run() {
-                              try {
-                                 String inserted = e.getDocument().getText(e.getOffset(), e.getLength());
-                                 int i = inserted.indexOf('\n');
-                                 if (i >= 0) {
-                                    int offset = e.getOffset() + i;
-                                    if (offset + 1 == e.getDocument().getLength()) {
-                                       returnResponse();
-                                    } 
-                                    else {
-                                        // remove the '\n' and put it at the end
-                                       e.getDocument().remove(offset, 1);
-                                       e.getDocument().insertString(e.getDocument().getLength(), "\n", null);
-                                        // insertUpdate will be called again, since we have inserted the '\n' at the end
-                                    }
-                                 } 
-                                 else if (maxLen >= 0 && e.getDocument().getLength() - initialPos >= maxLen) {
-                                    returnResponse();
-                                 }
-                              } 
-                                  catch (BadLocationException ex) {
-                                    returnResponse();
-                                 }
-                           }
-                        });
-               }
-                public void removeUpdate(final DocumentEvent e) {
-                  EventQueue.invokeLater(
-                         new Runnable() {
-                            public void run() {
-                              if ((e.getDocument().getLength() < initialPos || e.getOffset() < initialPos) && e instanceof UndoableEdit) {
-                                 ((UndoableEdit) e).undo();
-                                 run.setCaretPosition(e.getOffset() + e.getLength());
-                              }
-                           }
-                        });
-               }
-                public void changedUpdate(DocumentEvent e) { }
-            };
-         final NavigationFilter navigationFilter = 
-             new NavigationFilter() {
-                public void moveDot(FilterBypass fb, int dot, Bias bias) {
-                  if (dot < initialPos) {
-                     dot = Math.min(initialPos, run.getDocument().getLength());
-                  }
-                  fb.moveDot(dot, bias);
-               }
-                public void setDot(FilterBypass fb, int dot, Bias bias) {
-                  if (dot < initialPos) {
-                     dot = Math.min(initialPos, run.getDocument().getLength());
-                  }
-                  fb.setDot(dot, bias);
-               }
-            };
-         final Simulator.StopListener stopListener = 
-             new Simulator.StopListener() {
-                public void stopped(Simulator s) {
-                  returnResponse();
-               }
-            };
-          public void run() { // must be invoked from the GUI thread
-            setSelectedComponent(runTab);
-            run.setEditable(true);
-            run.requestFocusInWindow();
+         catch (java.lang.reflect.InvocationTargetException e) {
+            result[0] = "";
+         }
+      }
+      postRunMessage(Globals.userInputAlert + result[0] + "\n");
+      return result[0];
+   }
+
+   /**
+    * Waits for input from the console field. Called on the simulator thread, which holds the memory
+    * and registers lock; waiting on that lock lets go of it meanwhile.
+    * @param maxLength most characters to return, or -1 for a whole line
+    */
+   public String getInputString(int maxLength) {
+      String[] response = {null};
+      EventQueue.invokeLater(() -> {
+         setSelectedComponent(runTab);
+         flushRunOutput();
+         input.request(maxLength, text -> {
+            run.append(text);
             run.setCaretPosition(run.getDocument().getLength());
-            initialPos = run.getCaretPosition();
-            run.setNavigationFilter(navigationFilter);
-            run.getDocument().addDocumentListener(listener);
-            Simulator.getInstance().addStopListener(stopListener);
-         }
-          void cleanup() { // not required to be called from the GUI thread
-            EventQueue.invokeLater(
-                   new Runnable() {
-                      public void run() {
-                        run.getDocument().removeDocumentListener(listener);
-                        run.setEditable(false);
-                        run.setNavigationFilter(null);
-                        run.setCaretPosition(run.getDocument().getLength());
-                        Simulator.getInstance().removeStopListener(stopListener);
-                     }
-                  });
-         }
-          void returnResponse() {
-            String text;
-            try {
-               int p = Math.min(initialPos, run.getDocument().getLength());
-               int l = Math.min(run.getDocument().getLength() - p, maxLen >= 0 ? maxLen : Integer.MAX_VALUE);
-               text = run.getText(p, l);
-            } 
-                catch (BadLocationException ex) {
-                    // this cannot happen
-                  text = "";
-               }
             synchronized (Globals.memoryAndRegistersLock) {
-               if (response == null) {
-                  response = text;
-               }
+               response[0] = text;
                Globals.memoryAndRegistersLock.notifyAll();
             }
-         }
-          String response() {
-            EventQueue.invokeLater(this);
-            try {
-               // The simulator holds the lock during an instruction.  Waiting on it gives it up, otherwise
-               // editing a register or connecting a tool would block the event dispatch thread for good.
-               synchronized (Globals.memoryAndRegistersLock) {
-                  while (response == null) {
-                     Globals.memoryAndRegistersLock.wait();
-                  }
-                  return response;
-               }
-            } 
-                catch (InterruptedException ex) {
-                  return null;
-               } 
-            finally {
-               cleanup();
+         });
+      });
+      synchronized (Globals.memoryAndRegistersLock) {
+         try {
+            while (response[0] == null) {
+               Globals.memoryAndRegistersLock.wait();
             }
+            return response[0];
          }
-      }  // Asker class
-      ////////////////////////////////////////////////////////////////////////////
+         catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return "";
+         }
+      }
    }
+}

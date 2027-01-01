@@ -1,4 +1,5 @@
    package mars.mips.dump;
+import mars.Settings;
 
    import mars.Globals;
    import mars.ProgramStatement;
@@ -82,11 +83,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       
          PrintStream out = new PrintStream(new BufferedOutputStream(new FileOutputStream(file)));
       
-         boolean hexAddresses = Globals.getSettings().getDisplayAddressesInHex();
+         boolean hexAddresses = Globals.getSettings().getBooleanSetting(Settings.DISPLAY_ADDRESSES_IN_HEX);
       	
       	// If address in data segment, print in same format as Data Segment Window
          if (Memory.inDataSegment(firstAddress)) {
-            boolean hexValues = Globals.getSettings().getDisplayValuesInHex();
+            boolean hexValues = Globals.getSettings().getBooleanSetting(Settings.DISPLAY_VALUES_IN_HEX);
             int offset = 0;
             String string="";
             try {

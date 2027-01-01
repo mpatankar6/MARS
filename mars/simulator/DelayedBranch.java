@@ -85,6 +85,8 @@ public class DelayedBranch {
 	  // About as clean as a switch statement can be!
 	  switch (state) {
 	    case CLEARED    :  branchTargetAddress = targetAddress;
+		                   state = REGISTERED;
+		                   break;
 		 case REGISTERED :
 		 case TRIGGERED  :  state = REGISTERED;
 	  }          
@@ -107,6 +109,7 @@ public class DelayedBranch {
 	  switch (state) {
 		 case REGISTERED :
 		 case TRIGGERED  :  state = TRIGGERED;
+		                   break;
 		 case CLEARED    :
 	  }          
 	}

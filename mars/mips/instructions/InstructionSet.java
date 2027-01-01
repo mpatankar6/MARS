@@ -1497,7 +1497,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   }
                }));
       			
-        /////////////////////// Floating Point Instructions Start Here ////////////////
+        // ///////////////////// Floating Point Instructions Start Here ////////////////
          instructionList.add(
                 new BasicInstruction("add.s $f0,$f1,$f3",
                 "Floating point addition single precision : Set $f0 to single-precision floating point value of $f1 plus $f3", 
@@ -2709,7 +2709,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      }
                      int address = RegisterFile.getValue(operands[2]) + (operands[1] << 16 >> 16);
                   	// IF statement added by DPS 13-July-2011.
-                     if (!Globals.memory.doublewordAligned(address)) {
+                     if (!Memory.doublewordAligned(address)) {
                         throw new ProcessingException(statement,
                            new AddressErrorException("address not aligned on doubleword boundary ",
                            Exceptions.ADDRESS_EXCEPTION_LOAD, address));
@@ -2765,7 +2765,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      }
                      int address = RegisterFile.getValue(operands[2]) + (operands[1] << 16 >> 16);
                   	// IF statement added by DPS 13-July-2011.
-                     if (!Globals.memory.doublewordAligned(address)) {
+                     if (!Memory.doublewordAligned(address)) {
                         throw new ProcessingException(statement,
                            new AddressErrorException("address not aligned on doubleword boundary ",
                            Exceptions.ADDRESS_EXCEPTION_STORE, address));
@@ -2783,7 +2783,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                         }
                   }
                }));
-      	////////////////////////////  THE TRAP INSTRUCTIONS & ERET  ////////////////////////////
+      	// //////////////////////////  THE TRAP INSTRUCTIONS & ERET  ////////////////////////////
          instructionList.add(
                 new BasicInstruction("teq $t1,$t2",
                 "Trap if equal : Trap if $t1 is equal to $t2",
@@ -3018,10 +3018,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   }
                }));
       			
-        ////////////// READ PSEUDO-INSTRUCTION SPECS FROM DATA FILE AND ADD //////////////////////
+        // //////////// READ PSEUDO-INSTRUCTION SPECS FROM DATA FILE AND ADD //////////////////////
          addPseudoInstructions();
       	
-        ////////////// GET AND CREATE LIST OF SYSCALL FUNCTION OBJECTS ////////////////////
+        // //////////// GET AND CREATE LIST OF SYSCALL FUNCTION OBJECTS ////////////////////
          syscallLoader = new SyscallLoader();
          syscallLoader.loadSyscalls();
       	
@@ -3226,7 +3226,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 // the bottom (currently line 194, heavily commented).
    	 
        private void processBranch(int displacement) {
-         if (Globals.getSettings().getDelayedBranchingEnabled()) {
+         if (Globals.getSettings().getBooleanSetting(Settings.DELAYED_BRANCHING_ENABLED)) {
             // Register the branch target address (absolute byte address).
             DelayedBranch.register(RegisterFile.getProgramCounter() + (displacement << 2));
          } 
@@ -3249,7 +3249,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 */
    	 
        private void processJump(int targetAddress) {
-         if (Globals.getSettings().getDelayedBranchingEnabled()) {
+         if (Globals.getSettings().getBooleanSetting(Settings.DELAYED_BRANCHING_ENABLED)) {
             DelayedBranch.register(targetAddress);
          } 
          else {
@@ -3271,7 +3271,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 
        private void processReturnAddress(int register) {
          RegisterFile.updateRegister(register, RegisterFile.getProgramCounter() +
-                 ((Globals.getSettings().getDelayedBranchingEnabled()) ? 
+                 ((Globals.getSettings().getBooleanSetting(Settings.DELAYED_BRANCHING_ENABLED)) ? 
             	  Instruction.INSTRUCTION_LENGTH : 0) );	 
       }
 
@@ -3295,6 +3295,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 		public boolean equals(Object o) {
 			return o instanceof MatchMap && mask == ((MatchMap) o).mask;
+		}
+
+		@Override
+		public int hashCode() {
+			return mask;
 		}
 
 		public int compareTo(MatchMap o) {

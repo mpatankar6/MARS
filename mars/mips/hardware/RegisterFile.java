@@ -1,7 +1,9 @@
    package mars.mips.hardware;
+import mars.Settings;
 
-   import java.util.Observer;
 
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.Globals;
    import mars.assembler.SymbolTable;
    import mars.mips.instructions.Instruction;
@@ -290,7 +292,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          for(int i=0; i< regFile.length; i++){
             regFile[i].resetValue();
          }
-         initializeProgramCounter(Globals .getSettings().getStartAtMain());// replaces "programCounter.resetValue()", DPS 3/3/09
+         initializeProgramCounter(Globals .getSettings().getBooleanSetting(Settings.START_AT_MAIN));// replaces "programCounter.resetValue()", DPS 3/3/09
          hi.resetValue();
          lo.resetValue();
       }

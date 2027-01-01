@@ -69,7 +69,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   if (DumpFormat.class.isAssignableFrom(clas) && 
                       !Modifier.isAbstract(clas.getModifiers()) &&
                   	 !Modifier.isInterface(clas.getModifiers())   ) {
-                     formatList.add((DumpFormat) clas.newInstance());
+                     formatList.add((DumpFormat) clas.getDeclaredConstructor().newInstance());
                   }
                } 
                    catch (Exception e) {

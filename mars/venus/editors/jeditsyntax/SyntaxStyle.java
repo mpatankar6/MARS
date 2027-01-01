@@ -9,7 +9,7 @@
 
    package mars.venus.editors.jeditsyntax;
 
-   import java.awt.*;
+   import java.awt.Color;
    import java.util.StringTokenizer;
 
 /**
@@ -80,59 +80,6 @@
       }
    
    /**
-    * Returns the specified font, but with the style's bold and
-    * italic flags applied.
-    */
-       public Font getStyledFont(Font font)
-      {
-         if(font == null)
-            throw new NullPointerException("font param must not"
-               + " be null");
-         if(font.equals(lastFont))
-            return lastStyledFont;
-         lastFont = font;
-         lastStyledFont = new Font(font.getFamily(),
-            (bold ? Font.BOLD : 0)
-            | (italic ? Font.ITALIC : 0),
-            font.getSize());
-         return lastStyledFont;
-      }
-   
-   /**
-    * Returns the font metrics for the styled font.
-    */
-       public FontMetrics getFontMetrics(Font font)
-      {
-         if(font == null)
-            throw new NullPointerException("font param must not"
-               + " be null");
-         if(font.equals(lastFont) && fontMetrics != null)
-            return fontMetrics;
-         lastFont = font;
-         lastStyledFont = new Font(font.getFamily(),
-            (bold ? Font.BOLD : 0)
-            | (italic ? Font.ITALIC : 0),
-            font.getSize());
-         fontMetrics = Toolkit.getDefaultToolkit().getFontMetrics( 
-            lastStyledFont);
-         return fontMetrics;
-      }
-   
-   
-   /**
-    * Sets the foreground color and font of the specified graphics
-    * context to that specified in this style.
-    * @param gfx The graphics context
-    * @param font The font to add the styles to
-    */
-       public void setGraphicsFlags(Graphics gfx, Font font)
-      {
-         Font _font = getStyledFont(font);
-         gfx.setFont(_font);
-         gfx.setColor(color);
-      }
-   
-   /**
     * Returns a string representation of this object.
     */
        public String toString()
@@ -146,7 +93,4 @@
       private Color color;
       private boolean italic;
       private boolean bold;
-      private Font lastFont;
-      private Font lastStyledFont;
-      private FontMetrics fontMetrics;
    }

@@ -1,4 +1,6 @@
    package mars.tools;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.util.Binary;
    import mars.venus.*;
    import javax.swing.*;
@@ -67,6 +69,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     *    position of a virtual text-based terminal.  X represents column, Y represents row.
 	 */
     
+   @SuppressWarnings("serial")
    public class KeyboardAndDisplaySimulator extends AbstractMarsToolAndApplication {
    
       private static String version = "Version 1.4";
@@ -226,10 +229,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Rest of the protected methods.  These all override do-nothing methods inherited from
    	//  the abstract superclass.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    
       /**
    	 * Update display when connected MIPS program accesses (data) memory.
@@ -635,12 +638,12 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Private methods defined to support the above.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    
     
-   	////////////////////////////////////////////////////////////////////////////////////////
+   	// //////////////////////////////////////////////////////////////////////////////////////
    	// UI components and layout for upper part of GUI, where simulated display is located.
       private JComponent buildDisplay() {
          displayPanel = new JPanel(new BorderLayout());
@@ -705,7 +708,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   	//////////////////////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////////////////////
    	// UI components and layout for lower part of GUI, where simulated keyboard is located.
       private JComponent buildKeyboard() {
          keyboardPanel = new JPanel(new BorderLayout());
@@ -723,21 +726,21 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return keyboardPanel;
       }
    
-   	 ////////////////////////////////////////////////////////////////////
+   	 // //////////////////////////////////////////////////////////////////
        // update the MMIO Control register memory cell. We will delegate.
       private void updateMMIOControl(int addr, int intValue) {
          updateMMIOControlAndData(addr, intValue, 0, 0, true);
       }
    
    
-   	 /////////////////////////////////////////////////////////////////////
+   	 // ///////////////////////////////////////////////////////////////////
        // update the MMIO Control and Data register pair -- 2 memory cells. We will delegate.
       private void updateMMIOControlAndData(int controlAddr, int controlValue, int dataAddr, int dataValue) {
          updateMMIOControlAndData(controlAddr, controlValue, dataAddr, dataValue, false);
       }
    
    
-   	 /////////////////////////////////////////////////////////////////////////////////////////////////////
+   	 // ///////////////////////////////////////////////////////////////////////////////////////////////////
        // This one does the work: update the MMIO Control and optionally the Data register as well
    	 // NOTE: last argument TRUE means update only the MMIO Control register; FALSE means update both Control and Data.
       private void updateMMIOControlAndData(int controlAddr, int controlValue, int dataAddr, int dataValue, boolean controlOnly) {
@@ -762,7 +765,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    
    
-     /////////////////////////////////////////////////////////////////////
+     // ///////////////////////////////////////////////////////////////////
      // Return value of the given MMIO control register after ready (low order) bit set (to 1).
      // Have to preserve the value of Interrupt Enable bit (bit 1)
       private static boolean isReadyBitSet(int mmioControlRegister) {
@@ -777,7 +780,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-     /////////////////////////////////////////////////////////////////////
+     // ///////////////////////////////////////////////////////////////////
      // Return value of the given MMIO control register after ready (low order) bit set (to 1).
      // Have to preserve the value of Interrupt Enable bit (bit 1)
       private static int readyBitSet(int mmioControlRegister) {
@@ -791,7 +794,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return 1; // to satisfy the compiler -- this will never happen.
       }
    
-     /////////////////////////////////////////////////////////////////////
+     // ///////////////////////////////////////////////////////////////////
      //  Return value of the given MMIO control register after ready (low order) bit cleared (to 0).
      // Have to preserve the value of Interrupt Enable bit (bit 1). Bits 2 and higher don't matter.
       private static int readyBitCleared(int mmioControlRegister) {
@@ -806,7 +809,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   	/////////////////////////////////////////////////////////////////////
+   	// ///////////////////////////////////////////////////////////////////
    	// Transmit delay is simulated by counting instruction executions.
    	// Here we simly initialize (or reset) the variables.
       private void initializeTransmitDelaySimulator() {
@@ -816,7 +819,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   	/////////////////////////////////////////////////////////////////////
+   	// ///////////////////////////////////////////////////////////////////
    	//  Calculate transmitter delay (# instruction executions) based on
    	//  current combo box and slider settings.
    
@@ -828,7 +831,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    
    
-   	///////////////////////////////////////////////////////////////////////////////////
+   	// /////////////////////////////////////////////////////////////////////////////////
    	//
    	//  Class to grab keystrokes going to keyboard echo area and send them to MMIO area
    	//
@@ -857,7 +860,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   	//////////////////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////////////////
    	//
    	//  Class for selecting transmitter delay lengths (# of MIPS instruction executions).
    	//
@@ -916,7 +919,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }
    
-   	///////////////////////////////////////////////////////////////////
+   	// /////////////////////////////////////////////////////////////////
    	//
    	//Interface and classes for Transmitter Delay-generating techniques.
         //
@@ -969,7 +972,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
     /**
      *  Font dialog for the display panel
-     *  Almost all of the code is used from the SettingsHighlightingAction
+     *  Almost all of the code came from the old table color settings
      *  class.
     */
         

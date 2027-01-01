@@ -1,5 +1,9 @@
    package mars;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.venus.*;
+   import mars.venus.ui.MarsIcon;
+   import mars.venus.ui.SystemAppearance;
    import mars.util.*;
    import mars.mips.dump.*;
    import mars.mips.hardware.*;
@@ -108,7 +112,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private boolean countInstructions; // Whether to count and report number of instructions executed 
       private boolean selfModifyingCode; // Whether to allow self-modifying code (e.g. write to text segment)
       private static final String rangeSeparator = "-";
-      private static final int splashDuration = 2000; // time in MS to show splash screen
       private static final int memoryWordsPerLine = 4; // display 4 memory words, tab separated, per line
       private static final int DECIMAL = 0; // memory and register display format
       private static final int HEXADECIMAL = 1;// memory and register display format
@@ -167,7 +170,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }   		
    	
-      /////////////////////////////////////////////////////////////
+      // ///////////////////////////////////////////////////////////
    	// Perform any specified dump operations.  See "dump" option.
    	//
    
@@ -229,29 +232,22 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       } 	
    	
    		
-   	/////////////////////////////////////////////////////////////////
+   	// ///////////////////////////////////////////////////////////////
    	// There are no command arguments, so run in interactive mode by
    	// launching the GUI-fronted integrated development environment.
    	
       private void launchIDE() {
-         // System.setProperty("apple.laf.useScreenMenuBar", "true"); // Puts MARS menu on Mac OS menu bar
-         new MarsSplashScreen(splashDuration).showSplash();
          SwingUtilities.invokeLater(
-               new Runnable() {
-                  public void run() {
-                     //Turn off metal's use of bold fonts
-                     //UIManager.put("swing.boldMetal", Boolean.FALSE);
-                     if (Globals.getSettings().getBooleanSetting(Settings.DARK_MODE)) {
-                        DarkTheme.apply(true);
-                     }
-                     new VenusUI("MARS "+Globals.version);
-                  }
-               }); 
+               () -> {
+                  SystemAppearance.follow();
+                  MarsIcon.showInDock();
+                  new VenusUI("MARS "+Globals.version).setVisible(true);
+               });
          return;					
       }
    			
    			
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	// Parse command line arguments.  The initial parsing has already been
    	// done, since each space-separated argument is already in a String array
    	// element.  Here, we check for validity, set switch variables as appropriate
@@ -451,7 +447,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    	
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	// Carry out the mars command: assemble then optionally run     
    	// Returns false if no simulation (run) occurs, true otherwise. 	
       	
@@ -529,7 +525,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
       // Check for memory address subrange.  Has to be two integers separated
       // by "-"; no embedded spaces.  e.g. 0x00400000-0x00400010
       // If number is not multiple of 4, will be rounded up to next higher. 
@@ -554,7 +550,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return memoryRange;
       }
    
-      /////////////////////////////////////////////////////////////////
+      // ///////////////////////////////////////////////////////////////
    	// Required for counting instructions executed, if that option is specified.
    	// DPS 19 July 2012
       private void establishObserver() { 
@@ -587,7 +583,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }		
       }
    	     		   	
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	// Displays any specified runtime properties. Initially just instruction count 
    	// DPS 19 July 2012  	
       private void displayMiscellaneousPostMortem() {
@@ -597,7 +593,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    	     		   	
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	// Displays requested register or registers   			
    				
       private void displayRegistersPostMortem() {
@@ -668,7 +664,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }
    
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	// Formats int value for display: decimal, hex, ascii    
       private String formatIntForDisplay(int value) {
          String strValue; 
@@ -688,7 +684,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return strValue;
       }
    	
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	// Displays requested memory range or ranges
    	
       private void displayMemoryPostMortem() {  
@@ -733,7 +729,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }					
       }
    
-      ///////////////////////////////////////////////////////////////////////
+      // /////////////////////////////////////////////////////////////////////
    	//  If option to display MARS messages to standard err (System.err) is
    	//  present, it must be processed before all others.  Since messages may
    	//  be output as early as during the command parse.  
@@ -745,7 +741,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             }
          }
       }  
-      ///////////////////////////////////////////////////////////////////////
+      // /////////////////////////////////////////////////////////////////////
    	//  Decide whether copyright should be displayed, and display
    	//  if so.
    	
@@ -759,7 +755,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    
-   	///////////////////////////////////////////////////////////////////////
+   	// /////////////////////////////////////////////////////////////////////
    	//  Display command line help text
    	
       private void displayHelp() {

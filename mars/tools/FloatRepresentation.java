@@ -1,4 +1,6 @@
    package mars.tools;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.*;
    import mars.util.*;
    import mars.assembler.*;
@@ -48,6 +50,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	 * "float" data type.  As written, it can ALMOST be adapted to 64 bit by
 	 * changing a few constants.
     */   			
+    @SuppressWarnings("serial")
     public class FloatRepresentation extends AbstractMarsToolAndApplication {
       private static String version = "Version 1.1";
       private static String heading =  "32-bit IEEE 754 Floating Point Representation";
@@ -197,7 +200,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
      
    	
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Private methods defined to support the above.
    			
        protected JComponent buildDisplayArea() {
@@ -453,14 +456,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }   	
       }
    	
-   ///////////////////////////////////////////////////////////////////////////////
-   ///////
-   ///////   THE REST OF THE TOOL CONSISTS OF LITTLE PRIVATE CLASSES THAT MAKE
-   ///////   LIFE EASIER FOR THE ABOVE CODE.
-   ///////
-   ///////////////////////////////////////////////////////////////////////////////
+   // /////////////////////////////////////////////////////////////////////////////
+   // /////
+   // /////   THE REST OF THE TOOL CONSISTS OF LITTLE PRIVATE CLASSES THAT MAKE
+   // /////   LIFE EASIER FOR THE ABOVE CODE.
+   // /////
+   // /////////////////////////////////////////////////////////////////////////////
    
-   	 ////////////////////////////////////////////////////////////////////////////
+   	 // //////////////////////////////////////////////////////////////////////////
    	 //
    	 // Class of objects that encapsulats 5 different representations of a 32 bit
    	 // floating point value:
@@ -580,7 +583,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    
    
-      //////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////
    	//
    	//  Class to handle input keystrokes for hexadecimal field
    	//
@@ -638,7 +641,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }
    
-      //////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////
    	//
    	//  Class to handle input keystrokes for binary field
    	//   		
@@ -695,7 +698,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    	
-      //////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////
    	//
    	//  Class to handle input keystrokes for decimal field
    	//   		
@@ -747,7 +750,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       	
       }
    	
-   	////////////////////////////////////////////////////////////////////////////
+   	// //////////////////////////////////////////////////////////////////////////
    	//
    	//  Use this to draw graphics visually relating the hexadecimal values
    	//  displayed above) to the binary values (displayed below).
@@ -797,7 +800,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       
       }
    	
-   	//////////////////////////////////////////////////////////////////////
+   	// ////////////////////////////////////////////////////////////////////
    	//
    	//  Panel to hold arrows explaining transformation of binary represntation
    	//  into formula for calculating decimal value.
@@ -871,7 +874,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-       /////////////////////////////////////////////////////////////////////////
+       // ///////////////////////////////////////////////////////////////////////
        //
        //  Handly little class defined only to allow client to use "setText()" without
     	 //  needing to know how/whether the text needs to be formatted.  This one is
@@ -891,7 +894,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    	
-   	////////////////////////////////////////////////////////////////////////////
+   	// //////////////////////////////////////////////////////////////////////////
    	//
    	//  Use this to draw custom background in the binary fraction display.
    	//

@@ -1,4 +1,6 @@
    package mars.tools;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.*;
    import mars.mips.hardware.*;
    import mars.venus.*;
@@ -10,6 +12,7 @@
  * Simple Demo of Mars tool capability
  */
 
+    @SuppressWarnings("serial")
     public class MarsBot implements Observer, MarsTool
    {
       private static final int GRAPHIC_WIDTH = 512;

@@ -134,6 +134,11 @@ public class Macro {
       return super.equals(obj);
    }
 
+   @Override
+   public int hashCode() {
+      return 31 * name.hashCode() + args.size();
+   }
+
    public void addArg(String value) {
       args.add(value);
    }

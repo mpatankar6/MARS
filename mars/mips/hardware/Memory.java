@@ -1,4 +1,6 @@
    package mars.mips.hardware;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.*;
    import mars.util.*;
    import mars.simulator.*;
@@ -34,16 +36,16 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 (MIT license, http://www.opensource.org/licenses/mit-license.html)
  */
 
-/**
+/*
  * Represents MIPS memory.  Different segments are represented by different data structs.
  * 
  * @author Pete Sanderson 
  * @version August 2003
  */
 
-/////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////
 // NOTE: This implementation is purely big-endian.  MIPS can handle either one.
-/////////////////////////////////////////////////////////////////////
+// ///////////////////////////////////////////////////////////////////
 
     public class Memory extends Observable  {
    
@@ -342,7 +344,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /*  *******************************  THE SETTER METHODS  ******************************/
    
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
     * Starting at the given address, write the given value over the given number of bytes.
     * This one does not check for word boundaries, and copies one byte at a time.
@@ -424,7 +426,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return oldValue;
       }
    	
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Starting at the given word address, write the given value over 4 bytes (a word).  
      *  It must be written as is, without adjusting for byte order (little vs big endian).
@@ -501,7 +503,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return oldValue;
       }
    	
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Starting at the given word address, write the given value over 4 bytes (a word).  
      *  The address must be word-aligned.
@@ -526,7 +528,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Starting at the given halfword address, write the lower 16 bits of given value 
      *  into 2 bytes (a halfword).  
@@ -546,7 +548,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             : set(address, value, 2);
       }
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Writes low order 8 bits of given value into specified Memory byte.
      * 
@@ -561,7 +563,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             : set(address, value, 1);
       }
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Writes 64 bit double value starting at specified Memory address.  Note that 
      *  high-order 32 bits are stored in higher (second) memory word regardless
@@ -580,7 +582,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	 
    
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    /**
     * Stores ProgramStatement in Text Segment.  
     * @param address Starting address of Memory address to be set.  Must be word boundary.
@@ -607,9 +609,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	
    
    
-   /********************************  THE GETTER METHODS  ******************************/
+   /* *************************  THE GETTER METHODS  ******************************/
    
-   //////////////////////////////////////////////////////////////////////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////////////
    /**
     * Starting at the given word address, read the given number of bytes (max 4).
     * This one does not check for word boundaries, and copies one byte at a time.
@@ -692,7 +694,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   /////////////////////////////////////////////////////////////////////////
+   // ///////////////////////////////////////////////////////////////////////
     /** 
      *  Starting at the given word address, read a 4 byte word as an int.  
      *  It transfers the 32 bit value "raw" as stored in memory, and does not adjust 
@@ -767,7 +769,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return value;
       } 
    
-      /////////////////////////////////////////////////////////////////////////
+      // ///////////////////////////////////////////////////////////////////////
        /** 
         *  Starting at the given word address, read a 4 byte word as an int and return Integer.  
         *  It transfers the 32 bit value "raw" as stored in memory, and does not adjust 
@@ -855,7 +857,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Starting at the given word address, read a 4 byte word as an int.  
      *  Does not use "get()"; we can do it faster here knowing we're working only 
@@ -875,7 +877,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             : get(address, WORD_LENGTH_BYTES, true);
       }   
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Starting at the given word address, read a 4 byte word as an int.  
      *  Does not use "get()"; we can do it faster here knowing we're working only 
@@ -897,7 +899,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Starting at the given word address, read a 2 byte word into lower 16 bits of int.  
      * 
@@ -914,7 +916,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-    ///////////////////////////////////////////////////////////////////////////////////////
+    // /////////////////////////////////////////////////////////////////////////////////////
     /** 
      *  Reads specified Memory byte into low order 8 bits of int.
      * 
@@ -925,7 +927,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return get(address, 1);
       }
    
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    /**
     * Gets ProgramStatement from Text Segment.  
     * @param address Starting address of Memory address to be read.  Must be word boundary.
@@ -951,7 +953,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       	*/
       }
    
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    /**
     * Gets ProgramStatement from Text Segment without notifying observers.
     * @param address Starting address of Memory address to be read.  Must be word boundary.
@@ -977,7 +979,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       	*/
       }
    
-   //////////
+   // ////////
    
        private ProgramStatement getStatement(int address, boolean notify) throws AddressErrorException {
          if ((address & 3) != 0) {
@@ -998,7 +1000,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    		
    		
-   /*********************************  THE UTILITIES  *************************************/ 
+   /* **************************  THE UTILITIES  *************************************/ 
    
    /**
     *  Utility to determine if given address is word-aligned.
@@ -1102,7 +1104,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    
    	
-   ///////////////////////////////////////////////////////////////////////////
+   // /////////////////////////////////////////////////////////////////////////
    //  ALL THE OBSERVABLE STUFF GOES HERE.  FOR COMPATIBILITY, Memory IS STILL 
    //  EXTENDING OBSERVABLE, BUT WILL NOT USE INHERITED METHODS.  WILL INSTEAD
    //  USE A COLLECTION OF MemoryObserver OBJECTS, EACH OF WHICH IS COMBINATION
@@ -1221,7 +1223,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return new CopyOnWriteArrayList<>();
       }
    		
-       /////////////////////////////////////////////////////////////////////////
+       // ///////////////////////////////////////////////////////////////////////
        // Private class whose objects will represent an observable-observer pair 
    	 // for a given memory address or range.
        private class MemoryObservable extends Observable implements Comparable<MemoryObservable> {
@@ -1256,10 +1258,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
       
    
-   /*********************************  THE HELPERS  *************************************/
+   /* **************************  THE HELPERS  *************************************/
      
    
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    //
    // Method to notify any observers of memory operation that has just occurred.
    //
@@ -1279,7 +1281,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          } 		
       }
    
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    //
    // Helper method to store 1, 2 or 4 byte value in table that represents MIPS
    // memory. Originally used just for data segment, but now also used for stack.
@@ -1295,7 +1297,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return storeOrFetchBytesInTable(blockTable, relativeByteAddress, length, value, STORE);
       }
    	
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    //
    // Helper method to fetch 1, 2 or 4 byte value from table that represents MIPS
    // memory.  Originally used just for data segment, but now also used for stack.
@@ -1355,7 +1357,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return storeOrFetchBytesInTable(blockTable, relativeByteAddress, length, 0, FETCH);
       }
    
-   ////////////////////////////////////////////////////////////////////////////////		
+   // //////////////////////////////////////////////////////////////////////////////		
    //
    // The helper's helper.  Works for either storing or fetching, little or big endian. 
    // When storing/fetching bytes, most of the work is calculating the correct array element(s) 
@@ -1432,7 +1434,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return (op == STORE)	? oldValue : value;
       }	
    
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    //
    // Helper method to store 4 byte value in table that represents MIPS memory.
    // Originally used just for data segment, but now also used for stack.
@@ -1453,7 +1455,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return oldValue;
       }
       
-   ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////
    //
    // Helper method to fetch 4 byte value from table that represents MIPS memory.
    // Originally used just for data segment, but now also used for stack.
@@ -1476,7 +1478,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return value;
       }     
        
-       ////////////////////////////////////////////////////////////////////////////////
+       // //////////////////////////////////////////////////////////////////////////////
        //
        // Helper method to fetch 4 byte value from table that represents MIPS memory.
        // Originally used just for data segment, but now also used for stack.
@@ -1503,7 +1505,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return value;
       }
    	   
-   ////////////////////////////////////////////////////////////////////////////////////
+   // //////////////////////////////////////////////////////////////////////////////////
    // Returns result of substituting specified byte of source value into specified byte 
    // of destination value. Byte positions are 0-1-2-3, listed from most to least 
    // significant.  No endian issues.  This is a private helper method used by get() & set().
@@ -1518,7 +1520,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
              (destValue & ~(0xFF << (24 - (bytePosInDest << 3))));
       }
       
-   ///////////////////////////////////////////////////////////////////////
+   // /////////////////////////////////////////////////////////////////////
    // Reverses byte sequence of given value.  Can use to convert between big and
    // little endian if needed.
        private int reverseBytes(int source) {
@@ -1528,7 +1530,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             	  (source << 24);
       }
    
-   ///////////////////////////////////////////////////////////////////////   	
+   // /////////////////////////////////////////////////////////////////////   	
    // Store a program statement at the given address.  Address has already been verified
    // as valid.  It may be either in user or kernel text segment, as specified by arguments.
        private void storeProgramStatement(int address, ProgramStatement statement, 
@@ -1546,7 +1548,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   ///////////////////////////////////////////////////////////////////////   	
+   // /////////////////////////////////////////////////////////////////////   	
    // Read a program statement from the given address.  Address has already been verified
    // as valid.  It may be either in user or kernel text segment, as specified by arguments.  
    // Returns associated ProgramStatement or null if none. 

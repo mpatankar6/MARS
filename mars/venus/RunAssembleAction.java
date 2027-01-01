@@ -40,6 +40,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /**
     * Action class for the Run -&gt; Assemble menu item (and toolbar icon)
     */
+    @SuppressWarnings("serial")
     public class RunAssembleAction extends GuiAction {
    	 
       private static List<MIPSprogram> MIPSprogramsToAssemble;
@@ -70,8 +71,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          Component editPane = mainUI.getMainPane().getEditPane();
          ExecutePane executePane = mainUI.getMainPane().getExecutePane();
          RegistersPane registersPane = mainUI.getRegistersPane();
-         extendedAssemblerEnabled = Globals.getSettings().getExtendedAssemblerEnabled();
-         warningsAreErrors = Globals.getSettings().getWarningsAreErrors();
+         extendedAssemblerEnabled = Globals.getSettings().getBooleanSetting(Settings.EXTENDED_ASSEMBLER_ENABLED);
+         warningsAreErrors = Globals.getSettings().getBooleanSetting(Settings.WARNINGS_ARE_ERRORS);
          if(FileStatus.getFile()!= null){  
             if (FileStatus.get() == FileStatus.EDITED) {
                mainUI.editor.save();
@@ -79,7 +80,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             try{
                Globals.program = new MIPSprogram();
                List<String> filesToAssemble;
-               if (Globals.getSettings().getAssembleAllEnabled()) {// setting calls for multiple file assembly 
+               if (Globals.getSettings().getBooleanSetting(Settings.ASSEMBLE_ALL_ENABLED)) {// setting calls for multiple file assembly 
                   filesToAssemble = FilenameFinder.getFilenameList(
                                new File(FileStatus.getName()).getParent(), Globals.fileExtensions);
                } 
@@ -88,7 +89,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   filesToAssemble.add(FileStatus.getName());  
                }
                String exceptionHandler = null;
-               if (Globals.getSettings().getExceptionHandlerEnabled() &&
+               if (Globals.getSettings().getBooleanSetting(Settings.EXCEPTION_HANDLER_ENABLED) &&
                    Globals.getSettings().getExceptionHandler() != null &&
                    Globals.getSettings().getExceptionHandler().length() > 0) {
                   exceptionHandler = Globals.getSettings().getExceptionHandler();
@@ -119,8 +120,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                registersPane.getRegistersWindow().clearWindow();
                registersPane.getCoprocessor1Window().clearWindow();
                registersPane.getCoprocessor0Window().clearWindow();
-               mainUI.setReset(true);
-               mainUI.setStarted(false);
+               VenusUI.setReset(true);
+               VenusUI.setStarted(false);
                mainUI.getMainPane().setSelectedComponent(executePane);
             	
             // Aug. 24, 2005 Ken Vollmar

@@ -1,4 +1,6 @@
    package mars.mips.hardware;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.*;
    import java.util.*;
 

@@ -1,4 +1,5 @@
 package mars.tools;
+   import mars.util.Observable;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -13,7 +14,6 @@ import mars.mips.hardware.Coprocessor0;
 import mars.mips.hardware.Memory;
 import mars.mips.hardware.MemoryAccessNotice;
 import mars.simulator.Exceptions;
-@SuppressWarnings("serial")
 /* Add these two lines in exceptions.java file
  * public static final int EXTERNAL_INTERRUPT_TIMER = 0x00000100; //Add for digital Lab Sim
  * public static final int EXTERNAL_INTERRUPT_HEXA_KEYBOARD = 0x00000200;// Add for digital Lab Sim
@@ -23,6 +23,7 @@ import mars.simulator.Exceptions;
  * Didier Teifreto LIFC Université de franche-Comté www.lifc.univ-fcomte.fr/~teifreto
  * didier.teifreto@univ-fcomte.fr
  */
+@SuppressWarnings({"serial", "this-escape"})
 public class DigitalLabSim extends AbstractMarsToolAndApplication {
 	private static String heading =  "Digital Lab Sim";
 	private static String version = " Version 1.0 (Didier Teifreto)";

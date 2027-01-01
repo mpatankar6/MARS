@@ -1,4 +1,5 @@
    package mars.assembler;
+import mars.Settings;
 
    import java.util.*;
 
@@ -368,7 +369,7 @@
          }
          if (Globals.debug)
             System.out.println("Code generation begins");
-      ///////////// THIRD MAJOR STEP IS PRODUCE MACHINE CODE FROM ASSEMBLY //////////
+      // /////////// THIRD MAJOR STEP IS PRODUCE MACHINE CODE FROM ASSEMBLY //////////
       // Generates machine code statements from the list of basic assembler statements
       // and writes the statement to memory.
          for (ProgramStatement statement : this.machineList) {
@@ -419,7 +420,7 @@
                   "Duplicate text segment address: "
                   		+ mars.venus.NumberDisplayBaseChooser.formatUnsignedInteger(ps2
                   				.getAddress(), (Globals.getSettings()
-                  				.getDisplayAddressesInHex()) ? 16 : 10)
+                  				.getBooleanSetting(Settings.DISPLAY_ADDRESSES_IN_HEX)) ? 16 : 10)
                   		+ " already occupied by " + ps1.getSourceFile() + " line "
                   		+ ps1.getSourceLine() + " (caused by use of "
                   		+ ((Memory.inTextSegment(ps2.getAddress())) ? ".text" : ".ktext")

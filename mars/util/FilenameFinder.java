@@ -429,7 +429,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    	
-   	///////////////////////////////////////////////////////////////////////////
+   	// /////////////////////////////////////////////////////////////////////////
    	//  FileFilter subclass to be instantiated by the getFileFilter method above.
    	//  This extends javax.swing.filechooser.FileFilter
    	

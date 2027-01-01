@@ -286,14 +286,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
        public static int writeToFile(int fd, byte[] myBuffer, int lengthRequested)
       {
-       /////////////// DPS 8-Jan-2013  ////////////////////////////////////////////////////
-       /// Write to STDOUT or STDERR file descriptor while using IDE - write to Messages pane. 
+       // ///////////// DPS 8-Jan-2013  ////////////////////////////////////////////////////
+       // / Write to STDOUT or STDERR file descriptor while using IDE - write to Messages pane. 
          if ((fd==STDOUT || fd==STDERR) && Globals.getGui() != null) {
             Globals.getGui().getMessagesPane().postRunMessage(new String(myBuffer, 0, lengthRequested));
             return lengthRequested;
          }
-       ///////////////////////////////////////////////////////////////////////////////////
-       //// When running in command mode, code below works for either regular file or STDOUT/STDERR
+       // /////////////////////////////////////////////////////////////////////////////////
+       // // When running in command mode, code below works for either regular file or STDOUT/STDERR
       
          if (!FileIOData.fdInUse(fd, 1)) // Check the existence of the "write" fd
          {
@@ -348,8 +348,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
        public static int readFromFile(int fd, byte[] myBuffer, int lengthRequested)
       {
          int retValue = -1;  
-       /////////////// DPS 8-Jan-2013  //////////////////////////////////////////////////
-       /// Read from STDIN file descriptor while using IDE - get input from Messages pane. 
+       // ///////////// DPS 8-Jan-2013  //////////////////////////////////////////////////
+       // / Read from STDIN file descriptor while using IDE - get input from Messages pane. 
          if (fd==STDIN && Globals.getGui() != null) {
             String input = Globals.getGui().getMessagesPane().getInputString(lengthRequested);
             byte[] bytesRead = input.getBytes();;
@@ -358,8 +358,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             }
             return Math.min(myBuffer.length, bytesRead.length);
          }
-       ////////////////////////////////////////////////////////////////////////////////////
-       //// When running in command mode, code below works for either regular file or STDIN
+       // //////////////////////////////////////////////////////////////////////////////////
+       // // When running in command mode, code below works for either regular file or STDIN
        
          if (!FileIOData.fdInUse(fd, 0)) // Check the existence of the "read" fd
          {
@@ -489,7 +489,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return fileErrorString;
       }
    
-      ///////////////////////////////////////////////////////////////////////
+      // /////////////////////////////////////////////////////////////////////
       // Private method to simply return the BufferedReader used for
    	// keyboard input, redirected input, or piped input.
    	// These are all equivalent in the eyes of the program because they are 
@@ -668,7 +668,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       
       } // end private class FileIOData
-    ////////////////////////////////////////////////////////////////////////////////
+    // //////////////////////////////////////////////////////////////////////////////
    
    
    }

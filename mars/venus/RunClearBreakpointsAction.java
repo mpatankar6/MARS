@@ -37,6 +37,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	 * It is a listener and is notified whenever a breakpoint is added or removed, thus will
 	 * set its enabled status true or false depending on whether breakpoints remain after that action. 
     */
+    @SuppressWarnings({"serial", "this-escape"})
     public class RunClearBreakpointsAction extends GuiAction implements TableModelListener  {
    	
        /**

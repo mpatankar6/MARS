@@ -1,5 +1,6 @@
 package mars.tools;
 
+   import mars.util.Observable;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -68,6 +69,7 @@ import mars.venus.RunBackstepAction;
 import mars.venus.RunStepAction;
 import mars.venus.VenusUI;
 
+@SuppressWarnings({"serial", "this-escape"})
 public class MipsXray extends AbstractMarsToolAndApplication{
 	private static final long serialVersionUID = -1L;
     private static String heading =  "MIPS X-Ray - Animation of MIPS Datapath";

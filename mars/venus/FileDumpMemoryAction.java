@@ -43,6 +43,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     /**
     * Action  for the File -&gt; Save For Dump Memory menu item
     */   			
+    @SuppressWarnings("serial")
     public class FileDumpMemoryAction extends GuiAction {
     
       private JDialog dumpDialog;
@@ -79,7 +80,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          dumpDialog.setLocationRelativeTo(Globals.getGui());
          dumpDialog.setVisible(true);	
          return true;
-      	/////////////////////////////////////////////////////////////////////
+      	// ///////////////////////////////////////////////////////////////////
       }
    	
    	
@@ -278,7 +279,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             this.myMaster = myMaster;
          }
       	 
-          public Component getListCellRendererComponent( JList list, Object value, int index, 
+          public Component getListCellRendererComponent( JList<?> list, Object value, int index, 
                                                       boolean isSelected, boolean cellHasFocus) { 
             super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus); 
             setToolTipText(value.toString());

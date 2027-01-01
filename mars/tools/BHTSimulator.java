@@ -27,10 +27,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 package mars.tools;
 
+   import mars.util.Observable;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Observable;
 
 import javax.swing.JComponent;
 import javax.swing.JTable;
@@ -61,6 +61,7 @@ import mars.mips.hardware.RegisterFile;
  * @author ingo.kofler@itec.uni-klu.ac.at
  */
 //@SuppressWarnings("serial")
+@SuppressWarnings("serial")
 public class BHTSimulator extends AbstractMarsToolAndApplication implements ActionListener {
 	
 	

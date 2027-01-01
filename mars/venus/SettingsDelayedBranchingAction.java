@@ -46,6 +46,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	 * Note: This action is disabled while the MIPS program is running.
 	 * The user need only pause or stop execution to re-enable it.
     */
+    @SuppressWarnings("serial")
     public class SettingsDelayedBranchingAction extends GuiAction  {
    	
    
@@ -55,7 +56,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    		 
        public void actionPerformed(ActionEvent e) {
-         Globals.getSettings().setDelayedBranchingEnabled(
+         Globals.getSettings().setBooleanSetting(Settings.DELAYED_BRANCHING_ENABLED, 
                ((JCheckBoxMenuItem) e.getSource()).isSelected());
 			// 25 June 2007 Re-assemble if the situation demands it to maintain consistency.
          if (Globals.getGui() != null  && 

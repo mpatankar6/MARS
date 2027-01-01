@@ -123,13 +123,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                try {
                   // grab the class, make sure it implements MarsTool, instantiate, add to menu
                   String toolClassName = CLASS_PREFIX+file.substring(0, file.indexOf(CLASS_EXTENSION)-1);
-                  Class clas = Class.forName(toolClassName);
+                  Class<?> clas = Class.forName(toolClassName);
                   if (!MarsTool.class.isAssignableFrom(clas)   || 
                       Modifier.isAbstract(clas.getModifiers()) ||
                   	 Modifier.isInterface(clas.getModifiers())  ) {
                      continue;
                   }
-                  toolList.add(new MarsToolClassAndInstance(clas,(MarsTool)clas.newInstance()));
+                  Class<? extends MarsTool> toolClass = clas.asSubclass(MarsTool.class);
+                  toolList.add(new MarsToolClassAndInstance(toolClass, toolClass.getDeclaredConstructor().newInstance()));
                } 
                    catch (Exception e) {
                      System.out.println("Error instantiating MarsTool from file " + file + ": "+e);
@@ -141,9 +142,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    	
        private static class MarsToolClassAndInstance {
-         Class<MarsTool> marsToolClass;
+         Class<? extends MarsTool> marsToolClass;
          MarsTool marsToolInstance;
-          MarsToolClassAndInstance(Class<MarsTool> marsToolClass, MarsTool marsToolInstance) {
+          MarsToolClassAndInstance(Class<? extends MarsTool> marsToolClass, MarsTool marsToolInstance) {
             this.marsToolClass = marsToolClass;
             this.marsToolInstance = marsToolInstance;
          }

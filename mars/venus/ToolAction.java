@@ -40,8 +40,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	  *  @version August 2005
 	  */
 	  
+    @SuppressWarnings("serial")
     public class ToolAction extends AbstractAction {
-      private Class<MarsTool> toolClass; //MarsTool tool;
+      private Class<? extends MarsTool>  toolClass; //MarsTool tool;
    	
 		/**
 		 *  Simple constructor.
@@ -49,7 +50,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 		 *  @param toolClass Class object for the associated MarsTool subclass
 		 *  @param toolName Name of this tool, for the menu.
 		 */
-       public ToolAction(Class<MarsTool> toolClass, String toolName) { 
+       public ToolAction(Class<? extends MarsTool>  toolClass, String toolName) { 
 		   super(toolName, null); 
          this.toolClass = toolClass;
       }
@@ -65,7 +66,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 		    // An exception should not occur here because we got here only after
 			 // already successfully creating an instance from the same Class object 
 			 // in ToolLoader's loadMarsTools() method.
-          toolClass.newInstance().action(); 
+          toolClass.getDeclaredConstructor().newInstance().action(); 
 			 } catch (Exception ex) { }  
       }
    }

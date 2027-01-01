@@ -57,7 +57,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       private boolean altered;
       private static final String invalidOperator = "<INVALID>";
     
-    //////////////////////////////////////////////////////////////////////////////////
+    // ////////////////////////////////////////////////////////////////////////////////
     /**
      * Constructor for ProgramStatement when there are links back to all source and token 
      * information.  These can be used by a debugger later on.
@@ -88,7 +88,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-    //////////////////////////////////////////////////////////////////////////////////
+    // ////////////////////////////////////////////////////////////////////////////////
     /**
      * Constructor for ProgramStatement used only for writing a binary machine 
      * instruction with no source code to refer back to.  Originally supported
@@ -147,7 +147,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    	
    
-    /////////////////////////////////////////////////////////////////////////////
+    // ///////////////////////////////////////////////////////////////////////////
     /**
      * Given specification of BasicInstruction for this operator, build the
      * corresponding assembly statement in basic assembly format (e.g. substituting
@@ -213,7 +213,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   return;
                }
                boolean absoluteAddress = true; // (used below)
-            	 //////////////////////////////////////////////////////////////////////
+            	 // ////////////////////////////////////////////////////////////////////
             	 // added code 12-20-2004. If basic instruction with I_BRANCH format, then translate
             	 // address from absolute to relative and shift left 2. 
             	 //
@@ -234,7 +234,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                if (instruction instanceof BasicInstruction) {
                   BasicInstructionFormat format = ((BasicInstruction)instruction).getInstructionFormat();
                   if (format ==  BasicInstructionFormat.I_BRANCH_FORMAT) {
-                     //address = (address - (this.textAddress+((Globals.getSettings().getDelayedBranchingEnabled())? Instruction.INSTRUCTION_LENGTH : 0))) >> 2;
+                     //address = (address - (this.textAddress+((Globals.getSettings().getBooleanSetting(Settings.DELAYED_BRANCHING_ENABLED))? Instruction.INSTRUCTION_LENGTH : 0))) >> 2;
                      address = (address - (this.textAddress+Instruction.INSTRUCTION_LENGTH)) >> 2;
                      absoluteAddress = false;
                      if (address < DataTypes.MIN_HALF_VALUE || address > DataTypes.MAX_HALF_VALUE) {
@@ -244,7 +244,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      }
                   }
                }
-            	 //////////////////////////////////////////////////////////////////////
+            	 // ////////////////////////////////////////////////////////////////////
                basic += address;
                if (absoluteAddress) { // record as address if absolute, value if relative
                   basicStatementList.addAddress(address);
@@ -303,7 +303,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                basic += tempNumeric;
                basicStatementList.addValue(tempNumeric);  
                this.operands[this.numOperands++] = tempNumeric;
-                ///// End modification 1/7/05 KENV   ///////////////////////////////////////////
+                // /// End modification 1/7/05 KENV   ///////////////////////////////////////////
             } 
             else {
                basicStatementElement = tokenValue;
@@ -328,7 +328,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     
     
    
-    /////////////////////////////////////////////////////////////////////////////
+    // ///////////////////////////////////////////////////////////////////////////
     /**
      * Given the current statement in Basic Assembly format (see above), build the
      * 32-bit binary machine code statement.
@@ -378,7 +378,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         
     
     
-    /////////////////////////////////////////////////////////////////////////////
+    // ///////////////////////////////////////////////////////////////////////////
     /**
      * Crude attempt at building String representation of this complex structure.
      * @return A String representing the ProgramStatement.
@@ -576,7 +576,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
     
-    //////////////////////////////////////////////////////////////////////////////
+    // ////////////////////////////////////////////////////////////////////////////
     //  Given operand (register or integer) and mask character ('f', 's', or 't'),
     //  generate the correct sequence of bits and replace the mask with them.
        private void insertBinaryCode(int value, char mask, ErrorList errors) {
@@ -596,7 +596,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       } // insertBinaryCode()
    
    
-    //////////////////////////////////////////////////////////////////////////////
+    // ////////////////////////////////////////////////////////////////////////////
    /*
     *   Given a model BasicInstruction and the assembled (not source) operand array for a statement, 
     *   this method will construct the corresponding basic instruction list.  This method is
@@ -658,7 +658,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    
    
    
-       //////////////////////////////////////////////////////////
+       // ////////////////////////////////////////////////////////
    	 //
    	 //  Little class to represent basic statement as list
    	 //  of elements.  Each element is either a string, an
@@ -713,6 +713,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      else {
                         result.append(mars.venus.NumberDisplayBaseChooser.formatNumber(e.iValue, valueBase));
                      }
+                     break;
                   default:  
                      break;
                } 

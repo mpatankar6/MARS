@@ -43,13 +43,14 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /**
     * Action class for the Settings menu item for text editor settings.
     */
+    @SuppressWarnings("serial")
     public class SettingsMemoryConfigurationAction extends GuiAction  {
     
       JDialog configDialog;
       SettingsMemoryConfigurationAction thisAction;
    	  
    	  /**
-   	   *  Create a new SettingsEditorAction.  Has all the GuiAction parameters.
+   	   *  Create a new SettingsMemoryConfigurationAction.  Has all the GuiAction parameters.
    		*/
        public SettingsMemoryConfigurationAction(String name, Icon icon, String descrip,
                              Integer mnemonic, KeyStroke accel, VenusUI gui) {
@@ -66,7 +67,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          configDialog.setVisible(true);
       }
    	
-   	 //////////////////////////////////////////////////////////////////////////////
+   	 // ////////////////////////////////////////////////////////////////////////////
    	 //
    	 //   Private class to do all the work!
    	 //
@@ -172,7 +173,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           private Component buildControlPanel() {
             Box controlPanel = Box.createHorizontalBox();
             JButton okButton = new JButton("Apply and Close");
-            okButton.setToolTipText(SettingsHighlightingAction.CLOSE_TOOL_TIP_TEXT);
+            okButton.setToolTipText("Apply current settings and close dialog");
             okButton.addActionListener(
                    new ActionListener() {
                       public void actionPerformed(ActionEvent e) {
@@ -181,7 +182,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      }
                   });
             JButton applyButton = new JButton("Apply");
-            applyButton.setToolTipText(SettingsHighlightingAction.APPLY_TOOL_TIP_TEXT);
+            applyButton.setToolTipText("Apply current settings now and leave dialog open");
             applyButton.addActionListener(
                    new ActionListener() {
                       public void actionPerformed(ActionEvent e) {
@@ -189,7 +190,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      }
                   });
             JButton cancelButton = new JButton("Cancel");
-            cancelButton.setToolTipText(SettingsHighlightingAction.CANCEL_TOOL_TIP_TEXT);
+            cancelButton.setToolTipText("Close dialog without applying current settings");
             cancelButton.addActionListener(
                    new ActionListener() {
                       public void actionPerformed(ActionEvent e) { 
@@ -197,7 +198,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      }
                   });	
             JButton resetButton = new JButton("Reset");
-            resetButton.setToolTipText(SettingsHighlightingAction.RESET_TOOL_TIP_TEXT);
+            resetButton.setToolTipText("Reset to initial settings without applying");
             resetButton.addActionListener(
                    new ActionListener() {
                       public void actionPerformed(ActionEvent e) {

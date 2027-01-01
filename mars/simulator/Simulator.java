@@ -1,4 +1,5 @@
    package mars.simulator;
+   import mars.util.Observable;
    import mars.*;
    import mars.venus.*;
    import mars.util.*;
@@ -449,7 +450,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                      }
                }// end synchronized block
             	
-            	///////// DPS 15 June 2007.  Handle delayed branching if it occurs./////
+            	// /////// DPS 15 June 2007.  Handle delayed branching if it occurs./////
                if (DelayedBranch.isTriggered()) {
                   RegisterFile.setProgramCounter(DelayedBranch.getBranchTargetAddress());
                   DelayedBranch.clear();

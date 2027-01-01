@@ -55,6 +55,7 @@ import javax.swing.table.AbstractTableModel;
  */
 
 //@SuppressWarnings("serial")
+@SuppressWarnings({"serial", "this-escape"})
 public class BHTableModel extends AbstractTableModel {
 
 	/** vector holding the entries of the BHT */ 

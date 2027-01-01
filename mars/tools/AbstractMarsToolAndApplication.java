@@ -1,4 +1,6 @@
    package mars.tools;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import javax.swing.*;
    import javax.swing.border.*;
    import javax.swing.filechooser.FileFilter;
@@ -55,6 +57,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	 * the running MIPS program, a reset button, and an exit button.
 	 * Pete Sanderson, 14 November 2006.
 	 */
+    @SuppressWarnings("serial")
     public abstract class AbstractMarsToolAndApplication extends JFrame implements MarsTool, Observer {
       protected boolean isBeingUsedAsAMarsTool = false;  // can use to determine whether invoked as MarsTool or stand-alone.
       protected AbstractMarsToolAndApplication thisMarsApp;
@@ -116,9 +119,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          displayUpdateTimer.setCoalesce(false);
       }
    
-   //////////////////////////////////////////////////////////////////////////////////////
-   //////////////////////////////      ABSTRACT METHODS       ///////////////////////////
-   //////////////////////////////////////////////////////////////////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////////
+   // ////////////////////////////      ABSTRACT METHODS       ///////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////////
    
        /**
    	  *  Required MarsTool method to return Tool name.  Must be defined by subclass.
@@ -133,9 +136,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    	 */
        protected abstract JComponent buildMainDisplayArea();
    
-   //////////////////////////////////////////////////////////////////////////////////////
-   /////////////////////////////  METHODS WITH DEFAULT IMPLEMENTATIONS //////////////////   
-   //////////////////////////////////////////////////////////////////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////////
+   // ///////////////////////////  METHODS WITH DEFAULT IMPLEMENTATIONS //////////////////   
+   // ////////////////////////////////////////////////////////////////////////////////////
    	
    	/** 
    	 * Run the simulator as stand-alone application.  For this default implementation, 
@@ -470,10 +473,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return operationArea;
       }
    
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
       //  Rest of the methods.  Some are used by stand-alone (JFrame-based) only, some are
    	//  used by MarsTool (JDialog-based) only, others are used by both.
-      //////////////////////////////////////////////////////////////////////////////////////
+      // ////////////////////////////////////////////////////////////////////////////////////
    	
       /**
    	 * Called when receiving notice of access to MIPS memory or registers.  Default
@@ -649,9 +652,9 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          return null;
       }
    
-   //////////////////////////////////////////////////////////////////////////////////
-   ////////////////////  PRIVATE HELPER METHODS    //////////////////////////////////
-   //////////////////////////////////////////////////////////////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////  PRIVATE HELPER METHODS    //////////////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////
    
        // Closing duties for MarsTool only.
        private void performToolClosingDuties() {
@@ -671,13 +674,13 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-   //////////////////////////////////////////////////////////////////////////////////
-   ////////////////////  PRIVATE HELPER CLASSES    //////////////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////
+   // //////////////////  PRIVATE HELPER CLASSES    //////////////////////////////////
    //  Specialized inner classes.  Either used by stand-alone (JFrame-based) only  //
    //  or used by MarsTool (JDialog-based) only.                                   //
-   //////////////////////////////////////////////////////////////////////////////////
+   // ////////////////////////////////////////////////////////////////////////////////
    	
-   	 //////////////////////////////////////////////////////////////////////   	
+   	 // ////////////////////////////////////////////////////////////////////   	
    	 // Little class for this dual-purpose button.  It is used only by the MarsTool
    	 // (not by the stand-alone app).
        protected class ConnectButton extends JButton {
@@ -711,7 +714,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    	
-       ///////////////////////////////////////////////////////////////////////
+       // /////////////////////////////////////////////////////////////////////
    	 //  Every control button will get one of these so when it has focus
    	 //  the Enter key can be used instead of a mouse click to perform
    	 //  its associated action.  It will do nothing if no action listeners
@@ -736,7 +739,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }
       }
          	
-    	 /////////////////////////////////////////////////////////////////////////////////   	  	
+    	 // ///////////////////////////////////////////////////////////////////////////////   	  	
    	 // called when the Assemble and Run button is pressed.  Used only by stand-alone app.
        private class CreateAssembleRunMIPSprogram implements Runnable { 
           public void run() {
@@ -745,7 +748,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
            // boolean warningsAreErrors = false;           // Ditto.
            
             String exceptionHandler = null;
-            if (Globals.getSettings().getExceptionHandlerEnabled() &&
+            if (Globals.getSettings().getBooleanSetting(Settings.EXCEPTION_HANDLER_ENABLED) &&
                    Globals.getSettings().getExceptionHandler() != null &&
                    Globals.getSettings().getExceptionHandler().length() > 0) {
                exceptionHandler = Globals.getSettings().getExceptionHandler();
@@ -776,7 +779,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                } 
          
             try {
-               program.assemble(programsToAssemble, Globals.getSettings().getExtendedAssemblerEnabled(), Globals.getSettings().getWarningsAreErrors());
+               program.assemble(programsToAssemble, Globals.getSettings().getBooleanSetting(Settings.EXTENDED_ASSEMBLER_ENABLED), Globals.getSettings().getBooleanSetting(Settings.WARNINGS_ARE_ERRORS));
             }
                 catch (mars.ProcessingException pe) {
                   operationStatusMessages.displayTerminatingMessage("Assembly Error: "+fileToAssemble);
@@ -811,7 +814,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
       }
    
    
-       //////////////////////////////////////////////////////////////////////////
+       // ////////////////////////////////////////////////////////////////////////
    	 //  Class for text message field used to update operation status when
    	 //  assembling and running MIPS programs.
        private class MessageField extends JTextField {
@@ -832,7 +835,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             SwingUtilities.invokeLater(new MessageWriter(text, terminating));			
          }
       	
-       /////////////////////////////////////////////////////////////////////////////////   	  		
+       // ///////////////////////////////////////////////////////////////////////////////   	  		
        // Little inner-inner class to display processing error message on AWT thread.  
        // Used only by stand-alone app.
           private class MessageWriter implements Runnable {
@@ -856,7 +859,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          }   	
       }
    	   	
-   	 //////////////////////////////////////////////////////////////////////   	
+   	 // ////////////////////////////////////////////////////////////////////   	
        //  For scheduling GUI update on timed runs...used only by stand-alone app.  	
        private class GUIUpdater implements Runnable {
           public void run() {

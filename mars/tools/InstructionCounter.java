@@ -26,10 +26,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 package mars.tools;
 
+   import mars.util.Observable;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.util.Observable;
 
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -56,6 +56,7 @@ import mars.mips.instructions.BasicInstructionFormat;
  *
  */
 //@SuppressWarnings("serial")
+@SuppressWarnings("serial")
 public class InstructionCounter extends AbstractMarsToolAndApplication {
     private static String name    = "Instruction Counter";
     private static String version = "Version 1.0 (Felipe Lessa)";

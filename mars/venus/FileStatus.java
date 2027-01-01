@@ -36,6 +36,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 	  *   @author Team JSpim
 	  **/
 	  
+    @SuppressWarnings("this-escape")
     public class FileStatus{
       /** initial state or after close */
       public static final int NO_FILE = 0;  
@@ -57,7 +58,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 		public static final int OPENING = 8;
    
    
-     ///////////////////////////////////////////////////////////////////
+     // /////////////////////////////////////////////////////////////////
      //                                                               //
      //  The static part.  Legacy code from original student team's   //
      //  2003 Practicum project through MARS 3.8, when the editor     //
@@ -69,7 +70,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
      //  defining non-static members for use by individual files      //
      //  currently opened in the editor.  DPS, 9 April 2010.          //
      //                                                               //
-     ///////////////////////////////////////////////////////////////////
+     // /////////////////////////////////////////////////////////////////
      
       private static int systemStatus; // set to one of the above
       private static boolean systemAssembled;
@@ -189,8 +190,8 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          systemFile= null;
       }
    	
-     /////////////////////  END OF STATIC PART   ///////////////////////
-     ///////////////////////////////////////////////////////////////////
+     // ///////////////////  END OF STATIC PART   ///////////////////////
+     // /////////////////////////////////////////////////////////////////
    	
    	
      // Remaining members are of instantiable class that can be used by

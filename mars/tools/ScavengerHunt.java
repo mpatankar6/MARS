@@ -1,4 +1,6 @@
    package mars.tools;
+   import mars.util.Observable;
+   import mars.util.Observer;
    import mars.*;
    import mars.mips.hardware.*;
    import java.awt.*;
@@ -15,6 +17,7 @@
  * See accompanying documentation for memory-mapped addresses, rules of the game, etc.
  */
 
+    @SuppressWarnings("serial")
     public class ScavengerHunt implements Observer, MarsTool
    {
       private static final int GRAPHIC_WIDTH = 712;

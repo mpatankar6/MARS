@@ -1,2 +1,3 @@
 Main-Class: Mars
 Class-Path: .
+Enable-Native-Access: ALL-UNNAMED

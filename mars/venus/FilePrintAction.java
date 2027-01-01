@@ -38,6 +38,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
     /**
     * Action  for the File -&gt; Print menu item
     */   			
+    @SuppressWarnings("serial")
     public class FilePrintAction extends GuiAction {
    	 
        public FilePrintAction(String name, Icon icon, String descrip,
@@ -75,12 +76,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
          try {
             line = in.readLine();
             while(line != null) {
-               if (editPane.showingLineNumbers()) {
-                  lineNumber++;
-                  lineNumberString = lineNumber + ": ";
-                  while (lineNumberString.length() < lineNumberDigits) {
-                     lineNumberString = lineNumberString + " ";
-                  }
+               lineNumber++;
+               lineNumberString = lineNumber + ": ";
+               while (lineNumberString.length() < lineNumberDigits) {
+                  lineNumberString = lineNumberString + " ";
                }
 					line = lineNumberString + line + "\n";
                out.write(line.toCharArray(), 0, line.length());

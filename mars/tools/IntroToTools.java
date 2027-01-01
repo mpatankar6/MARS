@@ -36,6 +36,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    /**
 	 * The "hello world" of MarsTools!
 	 */
+    @SuppressWarnings("serial")
     public class IntroToTools extends AbstractMarsToolAndApplication {
    
       private static String heading =  "Introduction to MARS Tools and Applications";

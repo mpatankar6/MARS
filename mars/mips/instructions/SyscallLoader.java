@@ -81,7 +81,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
                   if (!Syscall.class.isAssignableFrom(clas)) {
                      continue;
                   }
-                  Syscall syscall = (Syscall) clas.newInstance();
+                  Syscall syscall = (Syscall) clas.getDeclaredConstructor().newInstance();
                   if (findSyscall(syscall.getNumber()) == null) {
                      syscallList.add(syscall);
                      syscallMap.put(syscall.getNumber(), syscall);

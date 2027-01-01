@@ -61,6 +61,7 @@ import javax.swing.table.DefaultTableCellRenderer;
  * @author ingo.kofler@itec.uni-klu.ac.at
  */
 //@SuppressWarnings("serial")
+@SuppressWarnings({"serial", "this-escape"})
 public class BHTSimGUI extends JPanel {
 	
 	/** text field presenting the most recent branch instruction */
