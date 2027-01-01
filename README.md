@@ -15,6 +15,17 @@ MARS (official) MIPS Assembler and Runtime Simulator
  
  Until October 2024 the MARS website, including executable JAR file download, was hosted by Missouri State University. That is no longer the case. That's why it is here.
 
+## Upstream and this fork
+
+This fork rewrites the interface. The assembler and simulator are upstream's, with small fixes for Java 27. Here is the same program in both:
+
+| | Upstream | This fork |
+|---|---|---|
+| **Edit** | ![The Edit tab upstream](.github/screenshots/upstream-edit.png) | ![The Edit tab in this fork](.github/screenshots/fork-edit.png) |
+| **Execute** | ![The Execute tab upstream](.github/screenshots/upstream-execute.png) | ![The Execute tab in this fork](.github/screenshots/fork-execute.png) |
+
+The theme now follows the system's light or dark mode.
+
 ## Building
 
 MARS needs Java 27 and nothing else.
